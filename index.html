@@ -113,5 +113,40 @@ $("tn").addEventListener("input",update);
 window.addEventListener("hashchange",readTable);
 readTable();
 </script>
+<!-- === Smart Service Features === -->
+<div style="max-width:500px; margin:20px auto 95px; padding:0 12px;">
+  <div style="display:flex; gap:8px; margin-bottom:12px;">
+    <button onclick="quickAlert('🔔 Call Waiter')" style="flex:1; background:#f59e0b; color:#fff; border:none; padding:10px 6px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">🔔 Call Waiter</button>
+    <button onclick="quickAlert('💧 Need Water')" style="flex:1; background:#0ea5e9; color:#fff; border:none; padding:10px 6px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">💧 Water</button>
+    <button onclick="quickAlert('🧾 Request Bill')" style="flex:1; background:#10b981; color:#fff; border:none; padding:10px 6px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">🧾 Ask Bill</button>
+  </div>
+
+  <div style="background:var(--card); padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
+    <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">📝 Cooking Instructions (Optional):</div>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="specialNoteInput" placeholder="e.g. Less spicy, No onion..." style="flex:1; padding:8px; border:1px solid #94a3b8; border-radius:6px; font-size:13px;">
+      <button onclick="sendSpecialNote()" style="background:#1e293b; color:#fff; border:none; padding:8px 12px; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">Send</button>
+    </div>
+  </div>
+
+  <a href="https://g.page" target="_blank" style="display:block; text-align:center; background:var(--card); color:var(--text); border:1.5px solid #cbd5e1; padding:10px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px;">
+    ⭐ Rate Us on Google
+  </a>
+</div>
+
+<script>
+  function quickAlert(serviceText) {
+    var t = document.getElementById("tn").value.trim() || "1";
+    var msg = "*YARRI CAFE ALERT*\nTable No: " + t + "\nRequest: " + serviceText;
+    window.open("https://wa.me" + PHONE + "?text=" + encodeURIComponent(msg), "_blank");
+  }
+  function sendSpecialNote() {
+    var note = document.getElementById("specialNoteInput").value.trim();
+    if (!note) { alert("Please enter your cooking note first!"); return; }
+    var t = document.getElementById("tn").value.trim() || "1";
+    var msg = "*KITCHEN COOKING NOTE*\nTable No: " + t + "\nNote: " + note;
+    window.open("https://wa.me" + PHONE + "?text=" + encodeURIComponent(msg), "_blank");
+  }
+</script>
 </body>
 </html>
