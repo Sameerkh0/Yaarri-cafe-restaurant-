@@ -210,4 +210,132 @@
             <div class="item-info">
               <h3>${item.name}</h3>
               ${sizeBadge}
-  
+               <p>₹${item.price}</p>
+            </div>
+          </div>
+          <div class="qty-controls">
+            ${qty > 0 ? `<button class="qty-btn" onclick="updateQty(${item.id}, -1)">-</button>` : ""}
+            ${qty > 0 ? `<span class="qty-count">${qty}</span>` : ""}
+            <button class="qty-btn add" onclick="updateQty(${item.id}, 1)">+</button>
+          </div>
+        </div>`;
+    });
+  }
+
+  function updateQty(id, change) {
+    cart[id] = (cart[id] || 0) + change;
+    if (cart[id] <= 0) delete cart[id];
+    renderMenu();
+    updateCartBar();
+  }
+
+  function updateCartBar() {
+    let subtotal = 0, count = 0;
+    for (let id in cart) {
+      const item = menuData.find(m => m.id == id);
+      subtotal += item.price * cart[id];
+      count += cart[id];
+    }
+    const gst = Math.round(subtotal * 0.05);
+    currentGrandTotal = subtotal + gst;
+    document.getElementById("itemCount").innerText = `${count} Item${count !== 1 ? 's' : ''}`;
+    document.getElementById("grandTotalDisplay").innerText = `Total: ₹${currentGrandTotal} (Incl. 5% GST)`;
+    if (selectedPayment === "UPI") {
+      currentGrandTotal === 0 ? selectPayment("COD") : generateDynamicQR();
+    }
+  }
+
+  function selectPayment(method) {
+    selectedPayment = method;
+    document.getElementById("btnCOD").classList.toggle("active", method === "COD");
+    document.getElementById("btnUPI").classList.toggle("active", method === "UPI");
+    const qrSection = document.getElementById("qrSection");
+    if (method === "UPI") {
+      if (currentGrandTotal === 0) {
+        alert("Please select items from the menu first to generate the QR code!");
+        selectPayment("COD");
+        return;
+      }
+      qrSection.style.display = "block";
+      generateDynamicQR();
+    } else {
+      qrSection.style.display = "none";
+    }
+  }
+
+  function generateDynamicQR() {
+    document.getElementById("qrAmountText").innerText = `Payable Amount: ₹${currentGrandTotal}`;
+    const upiString = `upi://pay?pa=${encodeURIComponent(RESTAURANT_UPI_ID)}&pn=${encodeURIComponent(RESTAURANT_NAME)}&am=${currentGrandTotal}&cu=INR`;
+    document.getElementById("dynamicQrImg").src = `https://qrserver.com{encodeURIComponent(upiString)}`;
+  }
+
+  function getLocation() {
+    const status = document.getElementById("locStatus");
+    const btn = document.getElementById("locBtn");
+    if (!navigator.geolocation) {
+      status.innerText = "GPS location is not supported by your browser.";
+      return;
+    }
+    status.innerText = "Fetching your current location...";
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        userLocationLink = `https://google.com{pos.coords.latitude},${pos.coords.longitude}`;
+        btn.classList.add("saved");
+        btn.innerText = "✅ Location Pin Attached";
+        status.innerText = "Live Google Maps pin attached to your order!";
+      },
+      () => {
+        status.style.color = "#ff8a80";
+        status.innerText = "Location permission denied. Please enable GPS on your device.";
+      }
+    );
+  }
+
+  function placeDeliveryOrder() {
+    const name = document.getElementById("custName").value.trim();
+    const phone = document.getElementById("custPhone").value.trim();
+    const address = document.getElementById("custAddress").value.trim();
+    const landmark = document.getElementById("custLandmark").value.trim();
+    const upiRef = document.getElementById("upiRefInput").value.trim();
+
+    if (!name || !phone || !address || !landmark) {
+      alert("Please fill in your Full Name, Mobile Number, Complete Address, and Landmark!");
+      return;
+    }
+
+    let itemsList = "", subtotal = 0;
+    for (let id in cart) {
+      const item = menuData.find(m => m.id == id);
+      const itemTotal = item.price * cart[id];
+      subtotal += itemTotal;
+      itemsList += `${cart[id]} x ${item.name}${item.size ? ` (${item.size})` : ""} – ₹${itemTotal}\n`;
+    }
+
+    if (subtotal === 0) {
+      alert("Please select at least one item from the menu!");
+      return;
+    }
+
+    const gst = Math.round(subtotal * 0.05);
+    const grandTotal = subtotal + gst;
+
+    let paymentStatusHeader = selectedPayment === "UPI"
+      ? `✅ *PAID ON UPI* ${upiRef ? `(UTR: ${upiRef})` : "(Verify on PC)"}`
+      : `💵 *CASH ON DELIVERY (COD)*`;
+
+    let riderCollectText = selectedPayment === "UPI"
+      ? `₹0 (ALREADY PAID ON UPI)`
+      : `₹${grandTotal} (COLLECT CASH)`;
+
+    let message = `*New Order – Son of Swaad*\n*Order Type: Home Delivery*\nPayment: ${paymentStatusHeader}\n\n${itemsList}\nSubtotal: ₹${subtotal}\nGST (5%): ₹${gst}\n*Grand Total: ₹${grandTotal}*\n\n==============================\n🛵 *RIDER FORWARD – DELIVERY*\n==============================\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n*Landmark:* ${landmark}\n*Payment Status:* ${riderCollectText}\n*Location Pin:* ${userLocationLink}`;
+
+    const encodedMsg = encodeURIComponent(message);
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    window.open(isMobile ? `whatsapp://send?phone=${RESTAURANT_PHONE}&text=${encodedMsg}` : `https://whatsapp.com{RESTAURANT_PHONE}&text=${encodedMsg}`, "_blank");
+  }
+
+  renderMenu();
+</script>
+</body>
+</html>
+
