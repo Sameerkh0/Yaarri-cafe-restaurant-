@@ -216,8 +216,66 @@
       qrSection.style.display = "none";
     }
   }
+    function buildSvgQR(text) {
+    const bytes = Array.from(new TextEncoder().encode(text));
+    const bits = [0,1,0,0];
+    for (let i = 7; i >= 0; i--) bits.push((bytes.length >> i) & 1);
+    bytes.forEach(b => { for (let i = 7; i >= 0; i--) bits.push((b >> i) & 1); });
+    for (let i = 0; i < 4 && bits.length < 640; i++) bits.push(0);
+    while (bits.length % 8) bits.push(0);
+    const cw = [];
+    for (let i = 0; i < bits.length; i += 8) {
+      let v = 0; for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j]; cw.push(v);
+    }
+    for (let i = 0; cw.length < 80; i++) cw.push(i % 2 ? 0x11 : 0xec);
 
-    function generateDynamicQR() {
+    const mul = (x, y) => { let r = 0; while (y) { if (y & 1) r ^= x; x = (x << 1) ^ (x & 0x80 ? 0x11d : 0); y >>= 1; } return r; };
+    let g = [1];
+    for (let i = 0; i < 20; i++) {
+      let ng = Array(g.length + 1).fill(0), p = 1;
+      for (let k = 0; k < i; k++) p = mul(p, 2);
+      g.forEach((c, j) => { ng[j] ^= c; ng[j + 1] ^= mul(c, p); });
+      g = ng;
+    }
+    const res = cw.concat(Array(20).fill(0));
+    for (let i = 0; i < 80; i++) if (res[i]) for (let j = 1; j <= 20; j++) res[i + j] ^= mul(g[j], res[i]);
+    const allBits = [];
+    cw.concat(res.slice(80)).forEach(b => { for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1); });
+
+    const N = 33, mat = Array.from({length: N}, () => Array(N).fill(-1)), fn = Array.from({length: N}, () => Array(N).fill(false));
+    const setF = (r, c, v) => { if (r >= 0 && r < N && c >= 0 && c < N) { mat[r][c] = v; fn[r][c] = true; } };
+    [[0,0],[0,N-7],[N-7,0]].forEach(([r0, c0]) => {
+      for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++)
+        setF(r0+dr, c0+dc, (dr>=0&&dr<=6&&dc>=0&&dc<=6&&(dr===0||dr===6||dc===0||dc===6||(dr>=2&&dr<=4&&dc>=2&&dc<=4))) ? 1 : 0);
+    });
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setF(26+dr, 26+dc, (Math.abs(dr)===2||Math.abs(dc)===2||(dr===0&&dc===0)) ? 1 : 0);
+    for (let i = 8; i < N - 8; i++) { setF(6, i, 1 - i % 2); setF(i, 6, 1 - i % 2); }
+    setF(N - 8, 8, 1);
+    for (let i = 0; i < 9; i++) { if (!fn[8][i]) setF(8, i, 0); if (!fn[i][8]) setF(i, 8, 0); }
+    for (let i = 0; i < 8; i++) { setF(8, N-1-i, 0); if (i < 7) setF(N-1-i, 8, 0); }
+
+    let bi = 0, up = true;
+    for (let c = N - 1; c > 0; c -= 2) {
+      if (c === 6) c--;
+      for (let k = 0; k < N; k++) {
+        const r = up ? N - 1 - k : k;
+        for (let dc of [0, -1]) {
+          const cc = c + dc;
+          if (!fn[r][cc]) mat[r][cc] = (allBits[bi++] || 0) ^ ((r + cc) % 2 === 0 ? 1 : 0);
+        }
+      }
+      up = !up;
+    }
+    const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const c2 = [[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+    for (let i = 0; i < 15; i++) { const b = (0x77c4 >> (14 - i)) & 1; mat[c1[i][0]][c1[i][1]] = b; mat[c2[i][0]][c2[i][1]] = b; }
+
+    let rects = "";
+    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) if (mat[r][c]) rects += `<rect x="${c+3}" y="${r+3}" width="1" height="1" fill="#000"/>`;
+    return `<svg viewBox="0 0 ${N+6} ${N+6}" width="200" height="200" style="background:#fff;border-radius:10px;display:block;margin:10px auto;">${rects}</svg>`;
+  }
+
+  function generateDynamicQR() {
     document.getElementById("qrAmountText").innerText = `Payable Amount: ₹${currentGrandTotal}`;
     const upiData = `upi://pay?pa=${RESTAURANT_UPI_ID}&pn=${encodeURIComponent(RESTAURANT_NAME)}&am=${currentGrandTotal}&cu=INR`;
     const target = document.getElementById("qrCanvas") || document.getElementById("qrHolder");
@@ -225,19 +283,16 @@
     const holder = document.createElement("div");
     holder.id = "qrHolder";
     holder.innerHTML = `
-      <img src="https://qrserver.com{encodeURIComponent(upiData)}"
-           onerror="this.onerror=null; this.src='https://googleapis.com{encodeURIComponent(upiData)}';"
-           alt="UPI QR"
-           style="width:200px;height:200px;margin:10px auto;display:block;padding:8px;background:#fff;border-radius:10px;" />
+      ${buildSvgQR(upiData)}
       <a href="${upiData}"
          style="display:inline-block;margin:8px auto 12px;padding:11px 20px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:8px;font-weight:800;font-size:14px;">
          📲 Tap to Pay ₹${currentGrandTotal} via UPI App
       </a>
     `;
     if (target) target.replaceWith(holder);
-    }
+  }
   
-  function getLocation() {
+ function getLocation() {
     const status = document.getElementById("locStatus"), btn = document.getElementById("locBtn");
     if (!navigator.geolocation) { status.innerText = "GPS location is not supported by your browser."; return; }
     status.innerText = "Fetching your current location...";
