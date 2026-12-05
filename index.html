@@ -217,24 +217,26 @@
     }
   }
 
-  function generateDynamicQR() {
+    function generateDynamicQR() {
     document.getElementById("qrAmountText").innerText = `Payable Amount: ₹${currentGrandTotal}`;
     const upiData = `upi://pay?pa=${RESTAURANT_UPI_ID}&pn=${encodeURIComponent(RESTAURANT_NAME)}&am=${currentGrandTotal}&cu=INR`;
-    const qrUrl = `https://quickchart.io{encodeURIComponent(upiData)}`;
-    const canvas = document.getElementById("qrCanvas");
-    if (canvas) {
-      const img = document.createElement("img");
-      img.id = "dynamicQrImage";
-      img.src = qrUrl;
-      img.alt = "UPI QR Code";
-      img.style.cssText = "width:200px;height:200px;margin:10px auto;display:block;padding:8px;background:#fff;border-radius:10px;";
-      canvas.replaceWith(img);
-    } else {
-      const existingImg = document.getElementById("dynamicQrImage");
-      if (existingImg) existingImg.src = qrUrl;
-    }
-  }
+    const target = document.getElementById("qrCanvas") || document.getElementById("qrHolder");
 
+    const holder = document.createElement("div");
+    holder.id = "qrHolder";
+    holder.innerHTML = `
+      <img src="https://qrserver.com{encodeURIComponent(upiData)}"
+           onerror="this.onerror=null; this.src='https://googleapis.com{encodeURIComponent(upiData)}';"
+           alt="UPI QR"
+           style="width:200px;height:200px;margin:10px auto;display:block;padding:8px;background:#fff;border-radius:10px;" />
+      <a href="${upiData}"
+         style="display:inline-block;margin:8px auto 12px;padding:11px 20px;background:#2e7d32;color:#fff;text-decoration:none;border-radius:8px;font-weight:800;font-size:14px;">
+         📲 Tap to Pay ₹${currentGrandTotal} via UPI App
+      </a>
+    `;
+    if (target) target.replaceWith(holder);
+    }
+  
   function getLocation() {
     const status = document.getElementById("locStatus"), btn = document.getElementById("locBtn");
     if (!navigator.geolocation) { status.innerText = "GPS location is not supported by your browser."; return; }
