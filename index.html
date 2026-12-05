@@ -5,264 +5,121 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Son of Swaad - Home Delivery</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
     body { background: #121212; color: #f5f5f5; padding-bottom: 95px; }
 
-    /* Splash Screen */
+    /* Auto-Hiding Splash Screen */
     #splashScreen {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       background: radial-gradient(circle, #2b0909 0%, #0d0d0d 100%);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      z-index: 9999; pointer-events: none;
+      animation: fadeOutSplash 0.6s ease 1.8s forwards;
     }
-    #splashScreen.hide { opacity: 0; visibility: hidden; }
+    @keyframes fadeOutSplash {
+      to { opacity: 0; visibility: hidden; }
+    }
     .splash-logo {
-      width: 140px;
-      height: 140px;
-      border-radius: 50%;
-      border: 4px solid #f5b942;
-      box-shadow: 0 0 25px rgba(245, 185, 66, 0.5);
-      object-fit: cover;
-      animation: pulseLogo 1.5s infinite alternate;
+      width: 135px; height: 135px; border-radius: 50%;
+      border: 4px solid #f5b942; box-shadow: 0 0 25px rgba(245, 185, 66, 0.5); object-fit: cover;
     }
-    @keyframes pulseLogo {
-      from { transform: scale(0.96); }
-      to { transform: scale(1.04); }
-    }
-    #splashScreen h2 {
-      margin-top: 18px;
-      color: #f5b942;
-      font-size: 24px;
-      letter-spacing: 1px;
-    }
-    #splashScreen p {
-      color: #ddd;
-      font-size: 13px;
-      margin-top: 5px;
-    }
+    #splashScreen h2 { margin-top: 16px; color: #f5b942; font-size: 24px; }
+    #splashScreen p { color: #ddd; font-size: 13px; margin-top: 5px; }
 
-    /* Royal Red & Gold Theme Header */
     header {
-      background: linear-gradient(135deg, #8e0000, #4a0000);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      border-bottom: 2px solid #f5b942;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      background: linear-gradient(135deg, #8e0000, #4a0000); color: #fff;
+      padding: 12px 16px; display: flex; align-items: center; justify-content: center; gap: 12px;
+      position: sticky; top: 0; z-index: 100; border-bottom: 2px solid #f5b942;
     }
-    .header-logo {
-      width: 48px;
-      height: 48px;
-      border-radius: 50%;
-      border: 2px solid #f5b942;
-      object-fit: cover;
-    }
-    .header-text h1 { font-size: 20px; color: #f5b942; letter-spacing: 0.5px; }
+    .header-logo { width: 46px; height: 46px; border-radius: 50%; border: 2px solid #f5b942; object-fit: cover; }
+    .header-text h1 { font-size: 20px; color: #f5b942; }
     .header-text p { font-size: 12px; color: #f1f1f1; }
 
     .container { max-width: 600px; margin: 16px auto; padding: 0 12px; }
-
-    /* Cards */
     .card-box {
-      background: #1e1e1e;
-      padding: 16px;
-      border-radius: 14px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
-      margin-bottom: 18px;
-      border: 1px solid #333;
-      border-top: 3px solid #f5b942;
+      background: #1e1e1e; padding: 16px; border-radius: 14px; margin-bottom: 18px;
+      border: 1px solid #333; border-top: 3px solid #f5b942;
     }
-    .card-box h2 { font-size: 16px; margin-bottom: 12px; color: #f5b942; letter-spacing: 0.3px; }
-
+    .card-box h2 { font-size: 16px; margin-bottom: 12px; color: #f5b942; }
     .form-group { margin-bottom: 10px; }
     .form-group input, .form-group textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid #444;
-      border-radius: 8px;
-      font-size: 14px;
-      outline: none;
-      background: #2a2a2a;
-      color: #fff;
+      width: 100%; padding: 11px 12px; border: 1px solid #444; border-radius: 8px;
+      font-size: 14px; outline: none; background: #2a2a2a; color: #fff;
     }
-    .form-group input:focus, .form-group textarea:focus {
-      border-color: #f5b942;
-      background: #303030;
-    }
+    .form-group input:focus, .form-group textarea:focus { border-color: #f5b942; }
 
     .loc-btn {
-      width: 100%;
-      padding: 11px;
-      background: linear-gradient(135deg, #d32f2f, #9a0007);
-      color: #fff;
-      border: 1px solid #f5b942;
-      border-radius: 8px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
+      width: 100%; padding: 11px; background: linear-gradient(135deg, #d32f2f, #9a0007);
+      color: #fff; border: 1px solid #f5b942; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;
     }
     .loc-btn.saved { background: #1b5e20; border-color: #66bb6a; }
     #locStatus { font-size: 12px; color: #81c784; margin-top: 6px; display: block; }
 
-    /* Menu Section */
     .section-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 14px 0 12px;
-      color: #f5b942;
-      border-left: 4px solid #d32f2f;
-      padding-left: 10px;
+      font-size: 18px; font-weight: 700; margin: 14px 0 12px; color: #f5b942;
+      border-left: 4px solid #d32f2f; padding-left: 10px;
     }
     .menu-item {
-      background: #1e1e1e;
-      border: 1px solid #2e2e2e;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+      background: #1e1e1e; border: 1px solid #2e2e2e; border-radius: 12px; padding: 10px 12px;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
     }
-    .item-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 1;
-    }
+    .item-left { display: flex; align-items: center; gap: 12px; flex: 1; }
     .food-img {
-      width: 68px;
-      height: 68px;
-      border-radius: 10px;
-      object-fit: cover;
-      border: 1.5px solid #f5b942;
-      background: #2b2b2b;
-      flex-shrink: 0;
+      width: 66px; height: 66px; border-radius: 10px; object-fit: cover;
+      border: 1.5px solid #f5b942; background: #2b2b2b; flex-shrink: 0;
     }
-    .item-info h3 { font-size: 15px; color: #fff; font-weight: 600; }
+    .item-info h3 { font-size: 15px; color: #fff; }
     .item-size-badge {
-      display: inline-block;
-      font-size: 11px;
-      background: #332600;
-      color: #f5b942;
-      padding: 2px 7px;
-      border-radius: 4px;
-      margin-top: 3px;
-      border: 1px solid #664d00;
+      display: inline-block; font-size: 11px; background: #332600; color: #f5b942;
+      padding: 2px 7px; border-radius: 4px; margin-top: 3px; border: 1px solid #664d00;
     }
     .item-info p { font-size: 15px; font-weight: 700; color: #4caf50; margin-top: 4px; }
 
     .qty-controls { display: flex; align-items: center; gap: 8px; }
     .qty-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 7px;
-      border: 1px solid #f5b942;
-      background: #2a2a2a;
-      color: #f5b942;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
+      width: 30px; height: 30px; border-radius: 7px; border: 1px solid #f5b942;
+      background: #2a2a2a; color: #f5b942; font-size: 18px; font-weight: bold; cursor: pointer;
     }
-    .qty-btn.add { background: #b71c1c; color: #fff; border-color: #f5b942; }
-    .qty-count { font-weight: bold; min-width: 18px; text-align: center; font-size: 15px; color: #fff; }
+    .qty-btn.add { background: #b71c1c; color: #fff; }
+    .qty-count { font-weight: bold; min-width: 18px; text-align: center; font-size: 15px; }
 
-    /* Payment Selection */
     .pay-options { display: flex; gap: 10px; margin-top: 8px; }
     .pay-btn {
-      flex: 1;
-      padding: 12px 8px;
-      border: 1.5px solid #444;
-      border-radius: 10px;
-      background: #2a2a2a;
-      color: #ddd;
-      font-weight: 700;
-      font-size: 13px;
-      cursor: pointer;
-      text-align: center;
-      transition: 0.2s;
+      flex: 1; padding: 12px 8px; border: 1.5px solid #444; border-radius: 10px;
+      background: #2a2a2a; color: #ddd; font-weight: 700; font-size: 13px; cursor: pointer; text-align: center;
     }
-    .pay-btn.active {
-      border-color: #f5b942;
-      background: #3a0d0d;
-      color: #f5b942;
-    }
+    .pay-btn.active { border-color: #f5b942; background: #3a0d0d; color: #f5b942; }
 
-    /* Dynamic QR Box */
     #qrSection {
-      display: none;
-      text-align: center;
-      margin-top: 14px;
-      padding: 14px;
-      background: #262216;
-      border: 1.5px dashed #f5b942;
-      border-radius: 10px;
+      display: none; text-align: center; margin-top: 14px; padding: 14px;
+      background: #262216; border: 1.5px dashed #f5b942; border-radius: 10px;
     }
-    #qrSection img {
-      width: 200px;
-      height: 200px;
-      margin: 10px auto;
-      display: block;
-      border: 5px solid #fff;
-      border-radius: 8px;
-    }
+    #qrSection img { width: 200px; height: 200px; margin: 10px auto; display: block; border: 5px solid #fff; border-radius: 8px; }
     .qr-amount { font-size: 18px; font-weight: 800; color: #f5b942; }
     .qr-note { font-size: 12px; color: #ccc; margin-bottom: 10px; }
 
-    /* Sticky Bottom Bar */
     .cart-bar {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      background: linear-gradient(135deg, #7f0000, #3b0000);
-      color: #fff;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-top: 2px solid #f5b942;
-      box-shadow: 0 -3px 12px rgba(0,0,0,0.45);
-      z-index: 200;
+      position: fixed; bottom: 0; left: 0; width: 100%;
+      background: linear-gradient(135deg, #7f0000, #3b0000); color: #fff;
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-top: 2px solid #f5b942; z-index: 200;
     }
     .cart-summary { font-size: 12px; color: #f5b942; }
     .cart-summary strong { font-size: 17px; display: block; color: #fff; }
     .order-btn {
-      background: linear-gradient(135deg, #f5b942, #d4941c);
-      color: #1a0000;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 10px;
-      font-size: 15px;
-      font-weight: 800;
-      cursor: pointer;
-      letter-spacing: 0.3px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      background: linear-gradient(135deg, #f5b942, #d4941c); color: #1a0000;
+      border: none; padding: 12px 22px; border-radius: 10px; font-size: 15px; font-weight: 800; cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-<!-- Splash Screen -->
 <div id="splashScreen">
   <img src="logo.jpg" alt="Son of Swaad Logo" class="splash-logo" />
   <h2>Son of Swaad</h2>
   <p>Baap of Chaap • Fast Home Delivery</p>
 </div>
 
-<!-- Sticky Header -->
 <header>
   <img src="logo.jpg" alt="Son of Swaad" class="header-logo" />
   <div class="header-text">
@@ -272,44 +129,25 @@
 </header>
 
 <div class="container">
-  <!-- 1. Customer Delivery Details -->
   <div class="card-box">
     <h2>📍 1. Delivery Details</h2>
-    <div class="form-group">
-      <input type="text" id="custName" placeholder="Full Name *" />
-    </div>
-    <div class="form-group">
-      <input type="tel" id="custPhone" placeholder="Mobile Number *" />
-    </div>
-    <div class="form-group">
-      <textarea id="custAddress" rows="2" placeholder="Complete Address (House No, Street, Area) *"></textarea>
-    </div>
-    <div class="form-group">
-      <input type="text" id="custLandmark" placeholder="Nearby Landmark *" />
-    </div>
-    <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">
-      📌 Attach Current Location Pin (GPS)
-    </button>
+    <div class="form-group"><input type="text" id="custName" placeholder="Full Name *" /></div>
+    <div class="form-group"><input type="tel" id="custPhone" placeholder="Mobile Number *" /></div>
+    <div class="form-group"><textarea id="custAddress" rows="2" placeholder="Complete Address (House No, Street, Area) *"></textarea></div>
+    <div class="form-group"><input type="text" id="custLandmark" placeholder="Nearby Landmark *" /></div>
+    <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">📌 Attach Current Location Pin (GPS)</button>
     <span id="locStatus"></span>
   </div>
 
-  <!-- 2. Menu Items -->
   <div class="section-title">🍽️ 2. Our Menu</div>
   <div id="menuList"></div>
 
-  <!-- 3. Payment Option -->
   <div class="card-box">
     <h2>💳 3. Payment Method</h2>
     <div class="pay-options">
-      <div class="pay-btn active" id="btnCOD" onclick="selectPayment('COD')">
-        💵 Cash on Delivery (COD)
-      </div>
-      <div class="pay-btn" id="btnUPI" onclick="selectPayment('UPI')">
-        📱 Pay via UPI (QR)
-      </div>
+      <div class="pay-btn active" id="btnCOD" onclick="selectPayment('COD')">💵 Cash on Delivery (COD)</div>
+      <div class="pay-btn" id="btnUPI" onclick="selectPayment('UPI')">📱 Pay via UPI (QR)</div>
     </div>
-
-    <!-- Dynamic QR Box -->
     <div id="qrSection">
       <div class="qr-amount" id="qrAmountText">Payable Amount: ₹0</div>
       <img id="dynamicQrImg" src="" alt="Dynamic UPI QR Code" />
@@ -321,7 +159,6 @@
   </div>
 </div>
 
-<!-- Sticky Bottom Bar -->
 <div class="cart-bar">
   <div class="cart-summary">
     <span id="itemCount">0 Items</span>
@@ -331,21 +168,46 @@
 </div>
 
 <script>
-  // Hide Splash Screen
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      document.getElementById("splashScreen").classList.add("hide");
-    }, 1800);
-  });
-
-  // 1. Restaurant WhatsApp Number (without +)
   const RESTAURANT_PHONE = "971558107469";
-
-  // 2. Restaurant UPI ID & Name
   const RESTAURANT_UPI_ID = "9560169771-2@ibl";
   const RESTAURANT_NAME = "Son of Swaad";
 
-  // 3. Menu Items & Photo Filenames
   const menuData = [
     { id: 1, name: "Veg Momo", size: "Half", price: 60, img: "vegmomo.jpg" },
+    { id: 2, name: "Veg Momo", size: "Full", price: 120, img: "vegmomo.jpg" },
+    { id: 3, name: "Veg Manchurian", size: "Half", price: 60, img: "vegmanchurian.jpg" },
+    { id: 4, name: "Veg Manchurian", size: "Full", price: 120, img: "vegmanchurian.jpg" },
+    { id: 5, name: "Veg Fried Rice", size: "Half", price: 80, img: "vegfriedrice.jpg" },
+    { id: 6, name: "Veg Fried Rice", size: "Full", price: 100, img: "vegfriedrice.jpg" },
+    { id: 7, name: "Hakka Noodles", size: "Half", price: 60, img: "hakkanoodles.jpg" },
+    { id: 8, name: "Hakka Noodles", size: "Full", price: 120, img: "hakkanoodles.jpg" },
+    { id: 9, name: "Soya Chap", size: "Half", price: 90, img: "soyachap.jpg" },
+    { id: 10, name: "Paneer Tikka", size: "Full", price: 160, img: "paneertikka.jpg" },
+    { id: 11, name: "Cheese Pizza", size: "Small", price: 110, img: "cheesepizza.jpg" },
+    { id: 12, name: "Dal Tadka", size: "Half", price: 70, img: "daltadka.jpg" },
+    { id: 13, name: "Dal Tadka", size: "Full", price: 120, img: "daltadka.jpg" },
+    { id: 14, name: "French Fries", size: "Half", price: 80, img: "frenchfries.jpg" },
+    { id: 15, name: "Gulab Jamun", size: "Half", price: 30, img: "gulabjamun.jpg" },
+    { id: 16, name: "Cold Coffee", size: "", price: 80, img: "coldcoffee.jpg" },
+    { id: 17, name: "Hot Tea", size: "", price: 29, img: "hottea.jpg" }
+  ];
+
+  let cart = {};
+  let userLocationLink = "Location Pin Not Attached";
+  let selectedPayment = "COD";
+  let currentGrandTotal = 0;
+
+  function renderMenu() {
+    const list = document.getElementById("menuList");
+    list.innerHTML = "";
+    menuData.forEach(item => {
+      const qty = cart[item.id] || 0;
+      const sizeBadge = item.size ? `<span class="item-size-badge">${item.size}</span>` : "";
+      list.innerHTML += `
+        <div class="menu-item">
+          <div class="item-left">
+            <img src="${item.img}" alt="${item.name}" class="food-img" onerror="this.src='logo.jpg'" />
+            <div class="item-info">
+              <h3>${item.name}</h3>
+              ${sizeBadge}
   
