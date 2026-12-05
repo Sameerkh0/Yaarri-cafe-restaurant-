@@ -113,12 +113,16 @@ $("tn").addEventListener("input",update);
 window.addEventListener("hashchange",readTable);
 readTable();
 </script>
-<!-- === Quick Service Buttons (Waiter, Water, Bill) === -->
-<div style="max-width:500px; margin:20px auto 110px; padding:0 12px; position:relative; z-index:50;">
-  <div style="display:flex; gap:8px;">
-        <a id="btn-waiter" href="https://wa.me" style="flex:1; background:#f59e0b; color:#fff; padding:12px 6px; border-radius:8px; font-weight:bold; font-size:13px; text-align:center; text-decoration:none; display:block;">🔔 Call Waiter</a>
-    <a id="btn-water" href="https://wa.me" style="flex:1; background:#0ea5e9; color:#fff; padding:12px 6px; border-radius:8px; font-weight:bold; font-size:13px; text-align:center; text-decoration:none; display:block;">💧 Water</a>
-    <a id="btn-bill" href="https://wa.me" style="flex:1; background:#10b981; color:#fff; padding:12px 6px; border-radius:8px; font-weight:bold; font-size:13px; text-align:center; text-decoration:none; display:block;">🧾 Ask Bill</a>
+<!-- === Service Buttons (Waiter, Water, Bill) === -->
+<div style="max-width:500px; margin:22px auto 120px; padding:0 12px; position:relative; z-index:99;">
+  <div style="display:flex; flex-direction:column; gap:10px;">
+    <a id="btn-waiter" href="whatsapp://send?phone=917467062106&text=*YARRI%20CAFE%20%26%20RESTAURANT*%0ATable%20No%3A%201%0ARequest%3A%20I%20need%20a%20waiter" style="background:#f59e0b; color:#fff; padding:15px 12px; border-radius:10px; font-weight:bold; font-size:16px; text-align:center; text-decoration:none; display:block; box-shadow:0 3px 6px rgba(0,0,0,0.2);">🔔 Call Waiter</a>
+    
+    <div style="display:flex; gap:10px;">
+      <a id="btn-water" href="whatsapp://send?phone=917467062106&text=*YARRI%20CAFE%20%26%20RESTAURANT*%0ATable%20No%3A%201%0ARequest%3A%20I%20need%20water" style="flex:1; background:#0ea5e9; color:#fff; padding:15px 10px; border-radius:10px; font-weight:bold; font-size:16px; text-align:center; text-decoration:none; display:block; box-shadow:0 3px 6px rgba(0,0,0,0.2);">💧 Need Water</a>
+      
+      <a id="btn-bill" href="whatsapp://send?phone=917467062106&text=*YARRI%20CAFE%20%26%20RESTAURANT*%0ATable%20No%3A%201%0ARequest%3A%20Please%20send%20the%20bill" style="flex:1; background:#10b981; color:#fff; padding:15px 10px; border-radius:10px; font-weight:bold; font-size:16px; text-align:center; text-decoration:none; display:block; box-shadow:0 3px 6px rgba(0,0,0,0.2);">🧾 Ask Bill</a>
+    </div>
   </div>
 </div>
 
@@ -127,9 +131,9 @@ readTable();
     var tBox = document.getElementById("tn");
     var t = (tBox && tBox.value.trim()) ? tBox.value.trim() : "1";
     var base = "*YARRI CAFE & RESTAURANT*\nTable No: " + t + "\n";
-    document.getElementById("btn-waiter").href = "https://wa.me" + encodeURIComponent(base + "Request: I need a waiter");
-    document.getElementById("btn-water").href = "https://wa.me" + encodeURIComponent(base + "Request: I need water");
-    document.getElementById("btn-bill").href = "https://wa.me" + encodeURIComponent(base + "Request: Please send the bill");
+    document.getElementById("btn-waiter").href = "whatsapp://send?phone=917467062106&text=" + encodeURIComponent(base + "Request: I need a waiter");
+    document.getElementById("btn-water").href = "whatsapp://send?phone=917467062106&text=" + encodeURIComponent(base + "Request: I need water");
+    document.getElementById("btn-bill").href = "whatsapp://send?phone=917467062106&text=" + encodeURIComponent(base + "Request: Please send the bill");
   }
   document.getElementById("tn").addEventListener("input", syncQuickLinks);
   window.addEventListener("load", syncQuickLinks);
@@ -137,3 +141,4 @@ readTable();
 </script>
 </body>
 </html>
+
