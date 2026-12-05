@@ -136,17 +136,21 @@ readTable();
 
 <script>
   function quickAlert(serviceText) {
-    var t = document.getElementById("tn").value.trim() || "1";
+    var tBox = document.getElementById("tn");
+    var t = (tBox && tBox.value.trim()) ? tBox.value.trim() : "1";
     var msg = "*YARRI CAFE ALERT*\nTable No: " + t + "\nRequest: " + serviceText;
-    window.open("https://wa.me" + PHONE + "?text=" + encodeURIComponent(msg), "_blank");
+    window.location.href = "https://wa.me" + encodeURIComponent(msg);
   }
   function sendSpecialNote() {
-    var note = document.getElementById("specialNoteInput").value.trim();
+    var noteBox = document.getElementById("specialNoteInput");
+    var note = noteBox ? noteBox.value.trim() : "";
     if (!note) { alert("Please enter your cooking note first!"); return; }
-    var t = document.getElementById("tn").value.trim() || "1";
+    var tBox = document.getElementById("tn");
+    var t = (tBox && tBox.value.trim()) ? tBox.value.trim() : "1";
     var msg = "*KITCHEN COOKING NOTE*\nTable No: " + t + "\nNote: " + note;
-    window.open("https://wa.me" + PHONE + "?text=" + encodeURIComponent(msg), "_blank");
+    window.location.href = "https://wa.me" + encodeURIComponent(msg);
   }
 </script>
+
 </body>
 </html>
