@@ -1,144 +1,351 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>YARRI CAFE & RESTAURANT – Menu</title>
-<style>
-:root{--bg:#fbf7f1;--card:#fff;--text:#2a1f17;--mute:#7a6a5d;--line:#eadfd2;--brand:#b8451f;--brand-t:#fff;--wa:#1faa59;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120e;--card:#241c16;--text:#f3ebe2;--mute:#a99a8b;--line:#3a2e25;--brand:#e0693f;--brand-t:#1a0f09}}
-:root[data-theme="dark"]{--bg:#17120e;--card:#241c16;--text:#f3ebe2;--mute:#a99a8b;--line:#3a2e25;--brand:#e0693f;--brand-t:#1a0f09}
-*{box-sizing:border-box}
-html{scroll-padding-top:120px}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:calc(120px + env(safe-area-inset-bottom,0px))}
-header{padding:20px 16px 12px;text-align:center}
-h1{margin:0;font-size:22px;letter-spacing:1px;color:var(--brand)}
-.sub{color:var(--mute);font-size:13px;margin-top:4px}
-.tbl{display:inline-flex;align-items:center;gap:8px;margin-top:10px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px}
-.tbl input{width:56px;border:1px solid var(--line);background:var(--bg);color:var(--text);border-radius:8px;padding:4px 6px;font-size:14px;text-align:center}
-nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--line)}
-nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:7px 14px;font-size:14px}
-main{padding:0 12px}
-h2{font-size:17px;margin:20px 4px 8px}
-.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:8px}
-.name{font-weight:600;font-size:15px}
-.size{font-weight:400;color:var(--mute);font-size:13px}
-.price{color:var(--brand);font-weight:700;margin-top:2px}
-.add{border:1.5px solid var(--brand);background:transparent;color:var(--brand);font-weight:700;border-radius:10px;padding:8px 18px;font-size:14px}
-.add:active{background:var(--brand);color:var(--brand-t)}
-.step{display:flex;align-items:center;background:var(--brand);color:var(--brand-t);border-radius:10px}
-.step button{border:0;background:none;color:inherit;font-size:20px;width:36px;height:36px;font-weight:700}
-.step span{min-width:20px;text-align:center;font-weight:700}
-#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px rgba(0,0,0,.12);z-index:10}
-#lines{max-height:30vh;overflow-y:auto;font-size:14px;margin-bottom:8px;display:none}
-#lines div{display:flex;justify-content:space-between;padding:3px 0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-#sum{font-size:14px;color:var(--mute);background:none;border:0;color:var(--text);text-align:left;padding:0}
-#sum b{font-size:18px;color:var(--brand)}
-#wa{background:var(--wa);color:#fff;border:0;border-radius:12px;padding:13px 16px;font-size:15px;font-weight:700;text-decoration:none;display:inline-block}
-#wa.off{opacity:.45;pointer-events:none}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Son of Swaad - Home Delivery</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body { background: #121212; color: #f5f5f5; padding-bottom: 95px; }
+
+    /* Splash Screen */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, #2b0909 0%, #0d0d0d 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splashScreen.hide { opacity: 0; visibility: hidden; }
+    .splash-logo {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      border: 4px solid #f5b942;
+      box-shadow: 0 0 25px rgba(245, 185, 66, 0.5);
+      object-fit: cover;
+      animation: pulseLogo 1.5s infinite alternate;
+    }
+    @keyframes pulseLogo {
+      from { transform: scale(0.96); }
+      to { transform: scale(1.04); }
+    }
+    #splashScreen h2 {
+      margin-top: 18px;
+      color: #f5b942;
+      font-size: 24px;
+      letter-spacing: 1px;
+    }
+    #splashScreen p {
+      color: #ddd;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    /* Royal Red & Gold Theme Header */
+    header {
+      background: linear-gradient(135deg, #8e0000, #4a0000);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 2px solid #f5b942;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .header-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 2px solid #f5b942;
+      object-fit: cover;
+    }
+    .header-text h1 { font-size: 20px; color: #f5b942; letter-spacing: 0.5px; }
+    .header-text p { font-size: 12px; color: #f1f1f1; }
+
+    .container { max-width: 600px; margin: 16px auto; padding: 0 12px; }
+
+    /* Cards */
+    .card-box {
+      background: #1e1e1e;
+      padding: 16px;
+      border-radius: 14px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+      margin-bottom: 18px;
+      border: 1px solid #333;
+      border-top: 3px solid #f5b942;
+    }
+    .card-box h2 { font-size: 16px; margin-bottom: 12px; color: #f5b942; letter-spacing: 0.3px; }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #444;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      background: #2a2a2a;
+      color: #fff;
+    }
+    .form-group input:focus, .form-group textarea:focus {
+      border-color: #f5b942;
+      background: #303030;
+    }
+
+    .loc-btn {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, #d32f2f, #9a0007);
+      color: #fff;
+      border: 1px solid #f5b942;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .loc-btn.saved { background: #1b5e20; border-color: #66bb6a; }
+    #locStatus { font-size: 12px; color: #81c784; margin-top: 6px; display: block; }
+
+    /* Menu Section */
+    .section-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 14px 0 12px;
+      color: #f5b942;
+      border-left: 4px solid #d32f2f;
+      padding-left: 10px;
+    }
+    .menu-item {
+      background: #1e1e1e;
+      border: 1px solid #2e2e2e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+    .food-img {
+      width: 68px;
+      height: 68px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid #f5b942;
+      background: #2b2b2b;
+      flex-shrink: 0;
+    }
+    .item-info h3 { font-size: 15px; color: #fff; font-weight: 600; }
+    .item-size-badge {
+      display: inline-block;
+      font-size: 11px;
+      background: #332600;
+      color: #f5b942;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-top: 3px;
+      border: 1px solid #664d00;
+    }
+    .item-info p { font-size: 15px; font-weight: 700; color: #4caf50; margin-top: 4px; }
+
+    .qty-controls { display: flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid #f5b942;
+      background: #2a2a2a;
+      color: #f5b942;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .qty-btn.add { background: #b71c1c; color: #fff; border-color: #f5b942; }
+    .qty-count { font-weight: bold; min-width: 18px; text-align: center; font-size: 15px; color: #fff; }
+
+    /* Payment Selection */
+    .pay-options { display: flex; gap: 10px; margin-top: 8px; }
+    .pay-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border: 1.5px solid #444;
+      border-radius: 10px;
+      background: #2a2a2a;
+      color: #ddd;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: center;
+      transition: 0.2s;
+    }
+    .pay-btn.active {
+      border-color: #f5b942;
+      background: #3a0d0d;
+      color: #f5b942;
+    }
+
+    /* Dynamic QR Box */
+    #qrSection {
+      display: none;
+      text-align: center;
+      margin-top: 14px;
+      padding: 14px;
+      background: #262216;
+      border: 1.5px dashed #f5b942;
+      border-radius: 10px;
+    }
+    #qrSection img {
+      width: 200px;
+      height: 200px;
+      margin: 10px auto;
+      display: block;
+      border: 5px solid #fff;
+      border-radius: 8px;
+    }
+    .qr-amount { font-size: 18px; font-weight: 800; color: #f5b942; }
+    .qr-note { font-size: 12px; color: #ccc; margin-bottom: 10px; }
+
+    /* Sticky Bottom Bar */
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background: linear-gradient(135deg, #7f0000, #3b0000);
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 2px solid #f5b942;
+      box-shadow: 0 -3px 12px rgba(0,0,0,0.45);
+      z-index: 200;
+    }
+    .cart-summary { font-size: 12px; color: #f5b942; }
+    .cart-summary strong { font-size: 17px; display: block; color: #fff; }
+    .order-btn {
+      background: linear-gradient(135deg, #f5b942, #d4941c);
+      color: #1a0000;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+  </style>
 </head>
 <body>
-<header>
-  <h1>YARRI CAFE & RESTAURANT</h1>
-  <div class="sub">Scan • Choose • Order on WhatsApp</div>
-  <div class="tbl">Table <input id="tn" inputmode="numeric" maxlength="3" placeholder="No."></div>
-</header>
-<nav id="nav"></nav>
-<main id="menu"></main>
-<div id="bar">
-  <div id="lines"></div>
-  <div class="row">
-    <button id="sum" type="button">0 items • <b>₹0</b> ▲</button>
-    <a id="wa" class="off" target="_blank" rel="noopener" href="#">Order on WhatsApp</a>
-  </div>
+
+<!-- Splash Screen -->
+<div id="splashScreen">
+  <img src="logo.jpg" alt="Son of Swaad Logo" class="splash-logo" />
+  <h2>Son of Swaad</h2>
+  <p>Baap of Chaap • Fast Home Delivery</p>
 </div>
-<script>
-var PHONE="917467062106";
-var MENU=[
-["Drinks",[["Cold Coffee",99],["Chocolate Shake",110],["Oreo Shake",110],["Banana Shake",99],["Cold Drink 250ml",35]]],
-["Ice-cream",[["Vanilla Ice-cream",49],["Butterscotch Ice-cream",79]]],
-["Burgers & Tikki",[["Single Tikki",49],["Double Tikki",99],["Tikki Burger (Veg Burger)",50],["Crispy Veg Burger",80]]],
-["Pizza",[["Single Cheese Pizza","Large",210],["Single Cheese Pizza","Small",120],["Paneer Pizza","Large",280],["Paneer Pizza","Small",189],["Double Cheese Pizza","Large",310],["Double Cheese Pizza","Small",169]]],
-["Pasta & Noodles",[["Veg Noodles",89],["Red Sauce Pasta",110],["White Sauce Pasta",149]]],
-["Snacks",[["Onion Capsicum","Full",210],["Onion Capsicum","Half",149],["Veg Spring Roll",110],["Veg Steam Momos",70],["Fried Momos",90]]],
-["Shawarma",[["Chicken Shawarma",70]]], ["Dessert",[["Pastry Cake",70]]]
-];
-var items=[],qty={};
-var $=function(i){return document.getElementById(i)};
-var inr=function(n){return "₹"+n.toLocaleString("en-IN")};
-var menu=$("menu"),nav=$("nav");
-MENU.forEach(function(c,ci){
-  var b=document.createElement("button");b.textContent=c[0];
-  b.onclick=function(){$("c"+ci).scrollIntoView({behavior:"smooth"})};nav.appendChild(b);
-  var h=document.createElement("h2");h.id="c"+ci;h.textContent=c[0];menu.appendChild(h);
-  c[1].forEach(function(it){
-    var size=it.length===3?it[1]:"",price=it[it.length-1],id=items.length;
-    items.push({n:it[0]+(size?" ("+size+")":""),p:price});
-    var d=document.createElement("div");d.className="item";
-    d.innerHTML='<div><div class="name">'+it[0]+(size?' <span class="size">· '+size+'</span>':'')+'</div><div class="price">'+inr(price)+'</div></div><div id="a'+id+'"></div>';
-    menu.appendChild(d);draw(id);
-  });
-});
-function draw(id){
-  var q=qty[id]||0,el=$("a"+id);
-  if(!q){el.innerHTML='<button class="add" data-i="'+id+'" data-d="1">ADD</button>';}
-  else{el.innerHTML='<div class="step"><button data-i="'+id+'" data-d="-1">−</button><span>'+q+'</span><button data-i="'+id+'" data-d="1">+</button></div>';}
-}
-function change(id,d){qty[id]=Math.max(0,(qty[id]||0)+d);draw(id);update();}
-menu.addEventListener("click",function(e){var b=e.target.closest("button[data-i]");if(b)change(+b.dataset.i,+b.dataset.d)});
-var open=false;
-$("sum").onclick=function(){open=!open;update()};
-function table(){return $("tn").value.trim()}
-function update(){
-  var cnt=0,tot=0,lines="",msg="";
-  items.forEach(function(it,i){var q=qty[i]||0;if(!q)return;cnt+=q;tot+=q*it.p;
-    lines+="<div><span>"+q+" × "+it.n+"</span><span>"+inr(q*it.p)+"</span></div>";
-    msg+="• "+q+" x "+it.n+" = "+inr(q*it.p)+"\n";});
-  $("lines").style.display=(open&&cnt)?"block":"none";
-  $("lines").innerHTML=lines;
-  $("sum").innerHTML=cnt+" item"+(cnt===1?"":"s")+" • <b>"+inr(tot)+"</b> "+(open?"▼":"▲");
-  var t=table();
-  var text="*YARRI CAFE & RESTAURANT*\nTable No: "+(t||"-")+"\n\n"+msg+"\n*Total: "+inr(tot)+"*";
-  var wa=$("wa");wa.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);
-  wa.className=cnt?"":"off";
-}
-function readTable(){
-  var m=(location.search.match(/[?&]table=([\w-]+)/i)||[])[1];
-  var h=location.hash.replace("#","").replace(/^table-?/i,"");
-  var v=m||h;if(v)$("tn").value=v;update();
-}
-$("tn").addEventListener("input",update);
-window.addEventListener("hashchange",readTable);
-readTable();
-</script>
-<!-- === Service Buttons (Waiter, Water, Bill) === -->
-<div style="max-width:500px; margin:22px auto 120px; padding:0 12px; position:relative; z-index:99;">
-  <div style="display:flex; flex-direction:column; gap:10px;">
-    <a id="btn-waiter" href="whatsapp://send?phone=917467062106&text=*YARRI%20CAFE%20%26%20RESTAURANT*%0ATable%20No%3A%201%0ARequest%3A%20I%20need%20a%20waiter" style="background:#f59e0b; color:#fff; padding:15px 12px; border-radius:10px; font-weight:bold; font-size:16px; text-align:center; text-decoration:none; display:block; box-shadow:0 3px 6px rgba(0,0,0,0.2);">🔔 Call Waiter</a>
-    
-    <div style="display:flex; gap:10px;">
-      <a id="btn-water" href="whatsapp://send?phone=917467062106&text=*YARRI%20CAFE%20%26%20RESTAURANT*%0ATable%20No%3A%201%0ARequest%3A%20I%20need%20water" style="flex:1; background:#0ea5e9; color:#fff; padding:15px 10px; border-radius:10px; font-weight:bold; font-size:16px; text-align:center; text-decoration:none; display:block; box-shadow:0 3px 6px rgba(0,0,0,0.2);">💧 Need Water</a>
-      
-      <a id="btn-bill" href="whatsapp://send?phone=917467062106&text=*YARRI%20CAFE%20%26%20RESTAURANT*%0ATable%20No%3A%201%0ARequest%3A%20Please%20send%20the%20bill" style="flex:1; background:#10b981; color:#fff; padding:15px 10px; border-radius:10px; font-weight:bold; font-size:16px; text-align:center; text-decoration:none; display:block; box-shadow:0 3px 6px rgba(0,0,0,0.2);">🧾 Ask Bill</a>
+
+<!-- Sticky Header -->
+<header>
+  <img src="logo.jpg" alt="Son of Swaad" class="header-logo" />
+  <div class="header-text">
+    <h1>Son of Swaad</h1>
+    <p>🛵 Home Delivery • Fresh & Hot</p>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 1. Customer Delivery Details -->
+  <div class="card-box">
+    <h2>📍 1. Delivery Details</h2>
+    <div class="form-group">
+      <input type="text" id="custName" placeholder="Full Name *" />
+    </div>
+    <div class="form-group">
+      <input type="tel" id="custPhone" placeholder="Mobile Number *" />
+    </div>
+    <div class="form-group">
+      <textarea id="custAddress" rows="2" placeholder="Complete Address (House No, Street, Area) *"></textarea>
+    </div>
+    <div class="form-group">
+      <input type="text" id="custLandmark" placeholder="Nearby Landmark *" />
+    </div>
+    <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">
+      📌 Attach Current Location Pin (GPS)
+    </button>
+    <span id="locStatus"></span>
+  </div>
+
+  <!-- 2. Menu Items -->
+  <div class="section-title">🍽️ 2. Our Menu</div>
+  <div id="menuList"></div>
+
+  <!-- 3. Payment Option -->
+  <div class="card-box">
+    <h2>💳 3. Payment Method</h2>
+    <div class="pay-options">
+      <div class="pay-btn active" id="btnCOD" onclick="selectPayment('COD')">
+        💵 Cash on Delivery (COD)
+      </div>
+      <div class="pay-btn" id="btnUPI" onclick="selectPayment('UPI')">
+        📱 Pay via UPI (QR)
+      </div>
+    </div>
+
+    <!-- Dynamic QR Box -->
+    <div id="qrSection">
+      <div class="qr-amount" id="qrAmountText">Payable Amount: ₹0</div>
+      <img id="dynamicQrImg" src="" alt="Dynamic UPI QR Code" />
+      <p class="qr-note">Scan and pay using any UPI app (GPay, PhonePe, Paytm).</p>
+      <div class="form-group" style="margin-bottom:0;">
+        <input type="text" id="upiRefInput" placeholder="Enter UTR / Transaction Ref No. (Optional)" />
+      </div>
     </div>
   </div>
 </div>
 
-<script>
-  function syncQuickLinks() {
-    var tBox = document.getElementById("tn");
-    var t = (tBox && tBox.value.trim()) ? tBox.value.trim() : "1";
-    var base = "*YARRI CAFE & RESTAURANT*\nTable No: " + t + "\n";
-    document.getElementById("btn-waiter").href = "whatsapp://send?phone=917467062106&text=" + encodeURIComponent(base + "Request: I need a waiter");
-    document.getElementById("btn-water").href = "whatsapp://send?phone=917467062106&text=" + encodeURIComponent(base + "Request: I need water");
-    document.getElementById("btn-bill").href = "whatsapp://send?phone=917467062106&text=" + encodeURIComponent(base + "Request: Please send the bill");
-  }
-  document.getElementById("tn").addEventListener("input", syncQuickLinks);
-  window.addEventListener("load", syncQuickLinks);
-  setTimeout(syncQuickLinks, 500);
-</script>
-</body>
-</html>
+<!-- Sticky Bottom Bar -->
+<div class="cart-bar">
+  <div class="cart-summary">
+    <span id="itemCount">0 Items</span>
+    <strong id="grandTotalDisplay">Total: ₹0 (Incl. 5% GST)</strong>
+  </div>
+  <button class="order-btn" onclick="placeDeliveryOrder()">Place Order</button>
+</div>
 
+<script>
+  // Hide Splash Screen
+  window.addEventListener("load", () => {
+    setTimeout(() => {
+      document.getElementById("splashScreen").classList.add("hide");
+    }, 1800);
+  });
+
+  // 1. Restaurant WhatsApp Number (without +)
+  const RESTAURANT_PHONE = "971558107469";
+
+  // 2. Restaurant UPI ID & Name
+  const RESTAURANT_UPI_ID = "9560169771-2@ibl";
+  const RESTAURANT_NAME = "Son of Swaad";
+
+  // 3. Menu Items & Photo Filenames
+  const menuData = [
+    { id: 1, name: "Veg Momo", size: "Half", price: 60, img: "vegmomo.jpg" },
+  
