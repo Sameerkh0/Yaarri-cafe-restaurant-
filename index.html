@@ -113,44 +113,27 @@ $("tn").addEventListener("input",update);
 window.addEventListener("hashchange",readTable);
 readTable();
 </script>
-<!-- === Smart Service Features === -->
-<div style="max-width:500px; margin:20px auto 95px; padding:0 12px;">
-  <div style="display:flex; gap:8px; margin-bottom:12px;">
-    <button onclick="quickAlert('🔔 Call Waiter')" style="flex:1; background:#f59e0b; color:#fff; border:none; padding:10px 6px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">🔔 Call Waiter</button>
-    <button onclick="quickAlert('💧 Need Water')" style="flex:1; background:#0ea5e9; color:#fff; border:none; padding:10px 6px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">💧 Water</button>
-    <button onclick="quickAlert('🧾 Request Bill')" style="flex:1; background:#10b981; color:#fff; border:none; padding:10px 6px; border-radius:8px; font-weight:bold; font-size:13px; cursor:pointer;">🧾 Ask Bill</button>
+<!-- === Quick Service Buttons (Waiter, Water, Bill) === -->
+<div style="max-width:500px; margin:20px auto 110px; padding:0 12px; position:relative; z-index:50;">
+  <div style="display:flex; gap:8px;">
+    <a id="btn-waiter" href="https://wa.me" target="_blank" style="flex:1; background:#f59e0b; color:#fff; padding:12px 6px; border-radius:8px; font-weight:bold; font-size:13px; text-align:center; text-decoration:none; display:block;">🔔 Call Waiter</a>
+    <a id="btn-water" href="https://wa.me" target="_blank" style="flex:1; background:#0ea5e9; color:#fff; padding:12px 6px; border-radius:8px; font-weight:bold; font-size:13px; text-align:center; text-decoration:none; display:block;">💧 Water</a>
+    <a id="btn-bill" href="https://wa.me" target="_blank" style="flex:1; background:#10b981; color:#fff; padding:12px 6px; border-radius:8px; font-weight:bold; font-size:13px; text-align:center; text-decoration:none; display:block;">🧾 Ask Bill</a>
   </div>
-
-  <div style="background:var(--card); padding:10px; border-radius:8px; border:1px solid #cbd5e1; margin-bottom:12px;">
-    <div style="font-size:13px; font-weight:bold; margin-bottom:6px;">📝 Cooking Instructions (Optional):</div>
-    <div style="display:flex; gap:6px;">
-      <input type="text" id="specialNoteInput" placeholder="e.g. Less spicy, No onion..." style="flex:1; padding:8px; border:1px solid #94a3b8; border-radius:6px; font-size:13px;">
-      <button onclick="sendSpecialNote()" style="background:#1e293b; color:#fff; border:none; padding:8px 12px; border-radius:6px; font-weight:bold; font-size:13px; cursor:pointer;">Send</button>
-    </div>
-  </div>
-
-  <a href="https://g.page" target="_blank" style="display:block; text-align:center; background:var(--card); color:var(--text); border:1.5px solid #cbd5e1; padding:10px; border-radius:8px; text-decoration:none; font-weight:bold; font-size:14px;">
-    ⭐ Rate Us on Google
-  </a>
 </div>
 
 <script>
-  function quickAlert(serviceText) {
+  function syncQuickLinks() {
     var tBox = document.getElementById("tn");
     var t = (tBox && tBox.value.trim()) ? tBox.value.trim() : "1";
-    var msg = "*YARRI CAFE ALERT*\nTable No: " + t + "\nRequest: " + serviceText;
-    window.location.href = "https://wa.me" + encodeURIComponent(msg);
+    var base = "*YARRI CAFE & RESTAURANT*\nTable No: " + t + "\n";
+    document.getElementById("btn-waiter").href = "https://wa.me" + encodeURIComponent(base + "Request: I need a waiter");
+    document.getElementById("btn-water").href = "https://wa.me" + encodeURIComponent(base + "Request: I need water");
+    document.getElementById("btn-bill").href = "https://wa.me" + encodeURIComponent(base + "Request: Please send the bill");
   }
-  function sendSpecialNote() {
-    var noteBox = document.getElementById("specialNoteInput");
-    var note = noteBox ? noteBox.value.trim() : "";
-    if (!note) { alert("Please enter your cooking note first!"); return; }
-    var tBox = document.getElementById("tn");
-    var t = (tBox && tBox.value.trim()) ? tBox.value.trim() : "1";
-    var msg = "*KITCHEN COOKING NOTE*\nTable No: " + t + "\nNote: " + note;
-    window.location.href = "https://wa.me" + encodeURIComponent(msg);
-  }
+  document.getElementById("tn").addEventListener("input", syncQuickLinks);
+  window.addEventListener("load", syncQuickLinks);
+  setTimeout(syncQuickLinks, 500);
 </script>
-
 </body>
 </html>
