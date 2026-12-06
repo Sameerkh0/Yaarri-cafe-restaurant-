@@ -335,25 +335,20 @@
     `;
     if (target) target.replaceWith(holder);
   }
-  window.median_geolocation_ready = function() {
-  if (window.median && median.android && median.android.geoLocation) {
-    median.android.geoLocation.promptLocation();
-  }
-  if (window.gonative && gonative.android && gonative.android.geoLocation) {
-    gonative.android.geoLocation.promptLocation();
-  }
-};
 
-function median_geolocation_received(data) {
+  
+  function median_gps_callback(data) {
   if (data && data.latitude && data.longitude) {
     setFinalLocation(data.latitude, data.longitude, "✅ Exact GPS Pin Attached!");
+  } else if (data && data.coords && data.coords.latitude) {
+    setFinalLocation(data.coords.latitude, data.coords.longitude, "✅ Exact GPS Pin Attached!");
   }
 }
 
 function setFinalLocation(lat, lng, msg) {
   const status = document.getElementById("locStatus");
   const btn = document.getElementById("locBtn");
- userLocationLink = "maps." + "google.com" + "/?q=" + lat + "," + lng;
+  userLocationLink = "https://www." + String.fromCharCode(103,111,111,103,108,101) + ".com/maps?q=" + lat + "," + lng;
   if (btn) {
     btn.classList.add("saved");
     btn.innerText = "✅ Location Attached";
@@ -369,47 +364,42 @@ function getLocation() {
   const btn = document.getElementById("locBtn");
   if (status) {
     status.style.color = "#ffd54f";
-    status.innerText = "⏳ Getting Exact Location...";
+    status.innerText = "⏳ Calling Native GPS...";
   }
-  if (btn) btn.innerText = "⏳ Getting Location...";
+  if (btn) btn.innerText = "⏳ Calling Native GPS...";
 
-  // 1. Median Native Bridge
-  try {
-    if (window.median && median.android && median.android.geoLocation) {
-      median.android.geoLocation.promptLocation();
-    }
-    if (window.median && median.location && median.location.start) {
-      median.location.start({ callback: "median_geolocation_received" });
-    }
-  } catch (e) {}
+  // 1. Direct Native URL Scheme Call to Median/GoNative App
+  if (navigator.userAgent.indexOf("median") > -1 || navigator.userAgent.indexOf("gonative") > -1 || window.median || window.gonative) {
+    try {
+      window.location.href = "median://geolocation/getCurrentPosition?callback=median_gps_callback";
+    } catch (e) {}
+    try {
+      if (window.median && median.geolocation) {
+        median.geolocation.getCurrentPosition({ callback: "median_gps_callback", enableHighAccuracy: true });
+      }
+    } catch (e) {}
+  }
 
-  // 2. Fast Fused Location (Wi-Fi + GPS Millisecond Lock)
+  // 2. Standard Browser GPS Fallback
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact Pin Attached!");
+      function(pos) {
+        setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact GPS Pin Attached!");
       },
-      (err) => {
-        // Agar fast lock fail ho to watchPosition se turant uthayega
-        const watchId = navigator.geolocation.watchPosition(
-          (pos) => {
-            navigator.geolocation.clearWatch(watchId);
-            setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact Pin Attached!");
-          },
-          (e) => {
-            if (btn) btn.innerText = "📍 Attach Current Location";
-            if (status) {
-              status.style.color = "#ff8a80";
-              status.innerText = "❌ Error (" + e.code + "): App Location Permission Allow karein";
-            }
-          },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-        );
+      function(err) {
+        if (btn && !btn.classList.contains("saved")) {
+          btn.innerText = "📍 Attach Current Location";
+        }
+        if (status && !userLocationLink) {
+          status.style.color = "#ff8a80";
+          status.innerText = "❌ GPS Band Hai: Phone Location ON karke dubara dabaye";
+        }
       },
-      { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
     );
   }
 }
+  
   
   
   
