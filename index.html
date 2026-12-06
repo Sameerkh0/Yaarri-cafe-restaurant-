@@ -369,46 +369,48 @@ function getLocation() {
   const btn = document.getElementById("locBtn");
   if (status) {
     status.style.color = "#ffd54f";
-    status.innerText = "⏳ Finding Exact GPS Satellite Pin...";
+    status.innerText = "⏳ Getting Exact Location...";
   }
-  if (btn) btn.innerText = "⏳ Finding Exact GPS...";
+  if (btn) btn.innerText = "⏳ Getting Location...";
 
-  // 1. Median & GoNative Native Android GPS
+  // 1. Median Native Bridge
   try {
     if (window.median && median.android && median.android.geoLocation) {
       median.android.geoLocation.promptLocation();
-    }
-    if (window.gonative && gonative.android && gonative.android.geoLocation) {
-      gonative.android.geoLocation.promptLocation();
     }
     if (window.median && median.location && median.location.start) {
       median.location.start({ callback: "median_geolocation_received" });
     }
   } catch (e) {}
 
-  // 2. Direct High-Accuracy GPS Only (No IP Address)
+  // 2. Fast Fused Location (Wi-Fi + GPS Millisecond Lock)
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact GPS Pin Attached!");
+        setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact Pin Attached!");
       },
       (err) => {
-        if (btn) btn.innerText = "📍 Attach Current Location";
-        if (status) {
-          status.style.color = "#ff8a80";
-          status.innerText = "❌ GPS Signal Weak: Phone Location ON karke dubara dabaye";
-        }
+        // Agar fast lock fail ho to watchPosition se turant uthayega
+        const watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            navigator.geolocation.clearWatch(watchId);
+            setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact Pin Attached!");
+          },
+          (e) => {
+            if (btn) btn.innerText = "📍 Attach Current Location";
+            if (status) {
+              status.style.color = "#ff8a80";
+              status.innerText = "❌ Error (" + e.code + "): App Location Permission Allow karein";
+            }
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        );
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: false, timeout: 4000, maximumAge: 60000 }
     );
-  } else {
-    if (btn) btn.innerText = "📍 Attach Current Location";
-    if (status) {
-      status.style.color = "#ff8a80";
-      status.innerText = "❌ GPS Not Supported on this device";
-    }
   }
 }
+  
   
   
      function placeDeliveryOrder() {
