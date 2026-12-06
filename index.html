@@ -335,7 +335,7 @@
     `;
     if (target) target.replaceWith(holder);
   }
-   window.median_geolocation_ready = function() {
+  window.median_geolocation_ready = function() {
   if (window.median && median.android && median.android.geoLocation) {
     median.android.geoLocation.promptLocationServices();
   }
@@ -357,8 +357,13 @@ function getLocation() {
   if (status) { status.style.color = "#81c784"; status.innerText = "Fetching exact GPS pin..."; }
   if (btn) btn.innerText = "⏳ Getting Exact GPS...";
 
-  if (window.median && median.android && median.android.geoLocation) {
-    median.android.geoLocation.promptLocationServices();
+  if (window.median) {
+    if (median.android && median.android.geoLocation) {
+      median.android.geoLocation.promptLocationServices();
+    }
+    if (median.location && median.location.start) {
+      median.location.start({ callback: "median_geolocation_received", accuracy: "high" });
+    }
   }
 
   if (navigator.geolocation) {
@@ -366,13 +371,26 @@ function getLocation() {
       (pos) => {
         userLocationLink = "https://" + "maps." + "google.com" + "/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
         if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Exact Location Pinned"; }
-        if (status) status.innerText = "Exact 0m GPS Pin Attached!";
+        if (status) { status.style.color = "#81c784"; status.innerText = "Exact 0m GPS Pin Attached!"; }
       },
       () => {
-        if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
-        if (status) { status.style.color = "#ff8a80"; status.innerText = "Please turn ON phone GPS & tap again."; }
+        const watchId = navigator.geolocation.watchPosition(
+          (pos2) => {
+            navigator.geolocation.clearWatch(watchId);
+            userLocationLink = "https://" + "maps." + "google.com" + "/?q=" + pos2.coords.latitude + "," + pos2.coords.longitude;
+            if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Exact Location Pinned"; }
+            if (status) { status.style.color = "#81c784"; status.innerText = "Exact 0m GPS Pin Attached!"; }
+          },
+          () => {
+            if (!userLocationLink) {
+              if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
+              if (status) { status.style.color = "#ff8a80"; status.innerText = "Turn ON phone Location & tap again."; }
+            }
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
       },
-      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
     );
   }
 }
