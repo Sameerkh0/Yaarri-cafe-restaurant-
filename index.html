@@ -175,7 +175,7 @@
     { name: "Gulab Jamun", img: "gulabjamun.jpg", variants: [{ id: 19, label: "Full", price: 60 }, { id: 20, label: "Half", price: 30 }] },
     { name: "Cold Coffee", img: "coldcoffee.jpg", variants: [{ id: 21, label: "Regular", price: 80, noBracket: true }] },
     { name: "Hot Tea", img: "hottea.jpg", variants: [{ id: 22, label: "Regular", price: 29, noBracket: true }] },
-    { name: "Veg Biryani", img: "vegbiryani.jpg", variants: [{ id: "vb_full", label: "Full", price: 180 }, { id: "vb_half", label: "Half", price: 90 }] },
+    { name: "Veg Biryani", img: "vegbiryani.jpg", variants: [{ id: 101, label: "Full", price: 180 }, { id: 102, label: "Half", price: 90 }] },
      ];
 
   let cart = {}, userLocationLink = "Location Pin Not Attached", selectedPayment = "COD", currentGrandTotal = 0;
@@ -323,7 +323,7 @@
      .then(r => r.json())
       .then(d => {
         if (d && d.latitude && d.longitude) {
-          userLocationLink = "https://google.com" + "/maps" + "?q=" + d.latitude + "," + d.longitude;
+         userLocationLink = "https://google.com" + "/?q=" + d.latitude + "," + d.longitude;
           if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
           if (status) status.innerText = "Area location pin attached!";
         } else {
@@ -344,7 +344,7 @@
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      userLocationLink = "https://google.com" + "/maps" + "?q=" + pos.coords.latitude + "," + pos.coords.longitude;
+      userLocationLink = "https://google.com" + "/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
       if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
       if (status) status.innerText = "Live Google Maps pin attached!";
     },
