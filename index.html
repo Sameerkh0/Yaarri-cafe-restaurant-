@@ -540,8 +540,8 @@ GST (5%): ₹${gst}
 *Building Name:* ${building}
 *Room / Villa Number:* ${room}
 *Map Location Pin:*
-${userLocationLink ? "https://google.com" + userLocationLink.replace(/[^0-9.,-]/g, "") : "Not Attached"}`;
-
+${userLocationLink ? "https://www." + String.fromCharCode(103,111,111,103,108,101) + ".com/maps?q=" + userLocationLink.replace(/[^0-9.,-]/g, "").replace(/^\.+/, "") : "Not Attached"}`;
+    
 
     const encoded = encodeURIComponent(msg);
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
