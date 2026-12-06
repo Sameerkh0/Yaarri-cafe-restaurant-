@@ -107,16 +107,41 @@
 </div>
 <div class="container">
   <div id="menuList"></div>
-    <div class="card-box">
+  <div class="card-box">
     <h2>📍 Delivery Details</h2>
-    <div class="form-group"><input type="text" id="custName" placeholder="Customer Name *" /></div>
-    <div class="form-group"><input type="tel" id="custPhone" placeholder="Customer Phone Number *" /></div>
-    <div class="form-group"><input type="text" id="custArea" placeholder="Area Name *" /></div>
-    <div class="form-group"><input type="text" id="custBuilding" placeholder="Building Name *" /></div>
-    <div class="form-group"><input type="text" id="custRoom" placeholder="Room Number or Villa Number *" /></div>
+    <div id="addrTabs" style="display:none; border-bottom:1px solid #4a1c28; margin-bottom:14px; gap:10px;">
+      <div id="tabSaved" onclick="switchAddrMode('saved')" style="flex:1; text-align:center; padding:10px 5px; cursor:pointer; font-weight:bold; color:#fff; border-bottom:3px solid #e91e63;">📍 Saved Address</div>
+      <div id="tabNew" onclick="switchAddrMode('new')" style="flex:1; text-align:center; padding:10px 5px; cursor:pointer; color:#aaa;">➕ New Address</div>
+    </div>
+
+    <div id="savedAddrCard" style="display:none; background:#1a070c; border:1px solid #4a1c28; border-radius:12px; padding:14px; margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; font-weight:bold; font-size:16px; color:#fff;">
+            <span style="background:#2e7d32; color:#fff; border-radius:50%; width:20px; height:20px; display:inline-flex; align-items:center; justify-content:center; font-size:12px;">✓</span>
+            <span id="dispName"></span>
+          </div>
+          <div id="dispPhone" style="font-weight:bold; font-size:15px; color:#fff; margin-top:6px;"></div>
+          <div id="dispFullAddr" style="font-size:13px; color:#ccc; margin-top:6px; line-height:1.4;"></div>
+        </div>
+        <button type="button" onclick="editSavedAddr()" style="background:none; border:none; color:#ccc; text-decoration:underline; font-size:14px; cursor:pointer;">Edit</button>
+      </div>
+    </div>
+
+    <div id="newAddrForm">
+      <div class="form-group"><input type="text" id="custName" placeholder="Customer Name"></div>
+      <div class="form-group"><input type="tel" id="custPhone" placeholder="Phone Number"></div>
+      <div class="form-group"><input type="text" id="custArea" placeholder="Area Name"></div>
+      <div class="form-group"><input type="text" id="custBuilding" placeholder="Building Name"></div>
+      <div class="form-group"><input type="text" id="custRoom" placeholder="Room / Villa Number"></div>
+      <label style="display:flex; align-items:center; gap:8px; color:#ddd; font-size:13px; margin:8px 0 12px; cursor:pointer;">
+        <input type="checkbox" id="saveAddrCheck" checked style="width:16px; height:16px; accent-color:#e91e63;"> Save this address for future orders
+      </label>
+    </div>
+
     <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">📌 Attach Current Location Pin (GPS)</button>
     <span id="locStatus"></span>
-  </div>
+      </div>
   <div class="card-box">
     <h2>💳 Payment Method</h2>
     <div class="pay-options">
@@ -475,7 +500,75 @@ ${userLocationLink}`;
     const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     window.open(isMobile ? `whatsapp://send?phone=${RESTAURANT_PHONE}&text=${encoded}` : `https://whatsapp.com{RESTAURANT_PHONE}&text=${encoded}`, "_blank");
   }
+let addrMode = "new";
 
+function loadSavedAddress() {
+  const saved = JSON.parse(localStorage.getItem("sos_saved_addr") || "null");
+  if (saved && saved.name) {
+    document.getElementById("addrTabs").style.display = "flex";
+    document.getElementById("dispName").innerText = saved.name;
+    document.getElementById("dispPhone").innerText = saved.phone;
+    document.getElementById("dispFullAddr").innerText = `${saved.area}, ${saved.building}, Room/Villa ${saved.room}`;
+    document.getElementById("custName").value = saved.name;
+    document.getElementById("custPhone").value = saved.phone;
+    document.getElementById("custArea").value = saved.area;
+    document.getElementById("custBuilding").value = saved.building;
+    document.getElementById("custRoom").value = saved.room;
+    switchAddrMode("saved");
+  } else {
+    document.getElementById("addrTabs").style.display = "none";
+    switchAddrMode("new");
+  }
+}
+
+function switchAddrMode(mode) {
+  addrMode = mode;
+  const savedCard = document.getElementById("savedAddrCard");
+  const newForm = document.getElementById("newAddrForm");
+  const tabSaved = document.getElementById("tabSaved");
+  const tabNew = document.getElementById("tabNew");
+
+  if (mode === "saved") {
+    savedCard.style.display = "block";
+    newForm.style.display = "none";
+    tabSaved.style.color = "#fff";
+    tabSaved.style.fontWeight = "bold";
+    tabSaved.style.borderBottom = "3px solid #e91e63";
+    tabNew.style.color = "#aaa";
+    tabNew.style.fontWeight = "normal";
+    tabNew.style.borderBottom = "none";
+  } else {
+    savedCard.style.display = "none";
+    newForm.style.display = "block";
+    tabNew.style.color = "#fff";
+    tabNew.style.fontWeight = "bold";
+    tabNew.style.borderBottom = "3px solid #e91e63";
+    tabSaved.style.color = "#aaa";
+    tabSaved.style.fontWeight = "normal";
+    tabSaved.style.borderBottom = "none";
+  }
+}
+
+function editSavedAddr() {
+  switchAddrMode("new");
+}
+
+const origPlaceOrder = placeDeliveryOrder;
+placeDeliveryOrder = function() {
+  const n = document.getElementById("custName").value.trim();
+  const p = document.getElementById("custPhone").value.trim();
+  const a = document.getElementById("custArea").value.trim();
+  const b = document.getElementById("custBuilding").value.trim();
+  const r = document.getElementById("custRoom").value.trim();
+  const shouldSave = document.getElementById("saveAddrCheck").checked;
+  if (n && p && a && b && r && shouldSave) {
+    localStorage.setItem("sos_saved_addr", JSON.stringify({ name: n, phone: p, area: a, building: b, room: r }));
+    loadSavedAddress();
+  }
+  origPlaceOrder();
+};
+
+loadSavedAddress();
   renderMenu();
 </script>
 </body>
