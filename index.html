@@ -312,16 +312,23 @@
   
  function getLocation() {
   const status = document.getElementById("locationStatus");
-  const btn = document.getElementById("locBtn");
-  if (!navigator.geolocation) { status.innerText = "Geolocation not supported"; return; }
-  status.innerText = "Fetching your current GPS location...";
+  const btn = document.getElementById("locBtn") || event.currentTarget;
+  if (!navigator.geolocation) {
+    if (status) status.innerText = "Geolocation not supported";
+    return;
+  }
+  if (status) status.innerText = "Fetching your current GPS location...";
+  if (btn) btn.innerText = "⏳ Fetching Location...";
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       userLocationLink = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
       if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
-      status.innerText = "Live Google Maps pin attached!";
+      if (status) status.innerText = "Live Google Maps pin attached!";
     },
-    () => { status.style.color = "#ff8a80"; status.innerText = "Location access denied."; }
+    () => {
+      if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
+      if (status) { status.style.color = "#ff8a80"; status.innerText = "Location access denied."; }
+    }
   );
  }
 
