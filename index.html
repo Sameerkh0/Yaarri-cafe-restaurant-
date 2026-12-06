@@ -339,11 +339,14 @@
   if (window.median && median.android && median.android.geoLocation) {
     median.android.geoLocation.promptLocation();
   }
+  if (window.gonative && gonative.android && gonative.android.geoLocation) {
+    gonative.android.geoLocation.promptLocation();
+  }
 };
 
 function median_geolocation_received(data) {
   if (data && data.latitude && data.longitude) {
-    setFinalLocation(data.latitude, data.longitude, "Exact GPS Pin Attached!");
+    setFinalLocation(data.latitude, data.longitude, "✅ Exact GPS Pin Attached!");
   }
 }
 
@@ -365,53 +368,64 @@ function getLocation() {
   const status = document.getElementById("locStatus");
   const btn = document.getElementById("locBtn");
   if (status) {
-    status.style.color = "#81c784";
-    status.innerText = "⏳ Getting Exact GPS...";
+    status.style.color = "#ffd54f";
+    status.innerText = "⏳ Checking GPS & App Permissions...";
   }
-  if (btn) btn.innerText = "⏳ Getting Exact GPS...";
+  if (btn) btn.innerText = "⏳ Getting Location...";
 
-  // 1. Median Native Android GPS Trigger
-  if (window.median) {
-    if (median.android && median.android.geoLocation) {
+  // 1. Median & GoNative Native Trigger
+  try {
+    if (window.median && median.android && median.android.geoLocation) {
       median.android.geoLocation.promptLocation();
     }
-    if (median.location && median.location.start) {
+    if (window.gonative && gonative.android && gonative.android.geoLocation) {
+      gonative.android.geoLocation.promptLocation();
+    }
+    if (window.median && median.location && median.location.start) {
       median.location.start({ callback: "median_geolocation_received" });
     }
-  }
+  } catch (e) {}
 
-  // 2. Standard Browser GPS + Auto Backup
+  // 2. Browser GPS with Detailed Error Catching
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setFinalLocation(pos.coords.latitude, pos.coords.longitude, "Exact GPS Pin Attached!");
+        setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact GPS Pin Attached!");
       },
-      () => {
-        // Agar GPS block ho ya timeout ho jaye to IP-based location backup chalega
-        fetch("https://ipapi.co")
-          .then(res => res.json())
-          .then(data => {
-            if (data && data.latitude && data.longitude) {
-              setFinalLocation(data.latitude, data.longitude, "Location Attached!");
-            } else {
-              if (btn) btn.innerText = "📍 Attach Current Location";
-              if (status) {
-                status.style.color = "#ff8a80";
-                status.innerText = "Please turn ON phone GPS & try again";
-              }
-            }
-          })
-          .catch(() => {
-            if (btn) btn.innerText = "📍 Attach Current Location";
-            if (status) {
-              status.style.color = "#ff8a80";
-              status.innerText = "Please turn ON phone GPS & try again";
-            }
-          });
+      (err) => {
+        if (status) {
+          status.style.color = "#ffd54f";
+          status.innerText = "GPS Code " + err.code + " (" + err.message + ") - Trying Backup...";
+        }
+        runBackupLocation();
       },
-      { enableHighAccuracy: true, timeout: 6000, maximumAge: 0 }
+      { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
     );
+  } else {
+    runBackupLocation();
   }
+}
+
+function runBackupLocation() {
+  const status = document.getElementById("locStatus");
+  const btn = document.getElementById("locBtn");
+
+  fetch("https://ipwho.is")
+    .then(res => res.json())
+    .then(data => {
+      if (data && data.success && data.latitude && data.longitude) {
+        setFinalLocation(data.latitude, data.longitude, "✅ Area Pin Attached!");
+      } else {
+        throw new Error("Backup failed");
+      }
+    })
+    .catch(() => {
+      if (btn) btn.innerText = "📍 Attach Current Location";
+      if (status) {
+        status.style.color = "#ff8a80";
+        status.innerText = "❌ Error: Phone Settings > Apps > SON OF SWAAD > Location Allow karein";
+      }
+    });
 }
   
      function placeDeliveryOrder() {
