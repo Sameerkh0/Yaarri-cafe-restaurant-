@@ -316,7 +316,7 @@
     status.innerText = "Fetching your current location...";
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        userLocationLink = `https://google.com{pos.coords.latitude},${pos.coords.longitude}`;
+       userLocationLink = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
         btn.classList.add("saved"); btn.innerText = "✅ Location Pin Attached";
         status.innerText = "Live Google Maps pin attached to your order!";
       },
