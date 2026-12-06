@@ -306,7 +306,7 @@
     );
   }
 
-  function placeDeliveryOrder() {
+    function placeDeliveryOrder() {
     const name = document.getElementById("custName").value.trim();
     const phone = document.getElementById("custPhone").value.trim();
     const address = document.getElementById("custAddress").value.trim();
@@ -324,10 +324,45 @@
     if (!name || !phone || !address || !landmark) { alert("Please fill in Full Name, Mobile Number, Complete Address, and Landmark!"); return; }
 
     const gst = Math.round(subtotal * 0.05), grandTotal = subtotal + gst;
+    const now = new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" });
     let payHeader = selectedPayment === "UPI" ? `✅ *PAID ON UPI* ${upiRef ? `(UTR: ${upiRef})` : "(Verify on PC)"}` : `💵 *CASH ON DELIVERY (COD)*`;
+    let payPlain = selectedPayment === "UPI" ? `PAID ON UPI ${upiRef ? `(UTR: ${upiRef})` : ""}` : `CASH ON DELIVERY (COD)`;
     let riderPay = selectedPayment === "UPI" ? `₹0 (ALREADY PAID ON UPI)` : `₹${grandTotal} (COLLECT CASH)`;
 
-    let msg = `*New Order – Son of Swaad*\n*Order Type: Home Delivery*\nPayment: ${payHeader}\n\n${itemsList}\nSubtotal: ₹${subtotal}\nGST (5%): ₹${gst}\n*Grand Total: ₹${grandTotal}*\n\n==============================\n🛵 *RIDER FORWARD – DELIVERY*\n==============================\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n*Landmark:* ${landmark}\n*Payment Status:* ${riderPay}\n*Location Pin:* ${userLocationLink}`;
+    // 1. Clean Thermal Bill Format (For Printer Link)
+    let printBillText =
+`================================
+         SON OF SWAAD
+      Home Delivery Receipt
+================================
+Date: ${now}
+Customer: ${name}
+Phone: ${phone}
+Address: ${address}
+Landmark: ${landmark}
+--------------------------------
+ITEM                  QTY  AMT
+--------------------------------
+${itemsList.trim()}
+--------------------------------
+Subtotal:              ₹${subtotal}
+GST (5%):              ₹${gst}
+GRAND TOTAL:           ₹${grandTotal}
+--------------------------------
+Payment: ${payPlain}
+================================
+   Thank You! Visit Again!
+================================`;
+
+    // 2. Rider Only Message (For Rider Link)
+    let riderOnlyMsg = `🛵 *DELIVERY DETAILS – Son of Swaad*\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n*Landmark:* ${landmark}\n*Payment:* ${riderPay}\n*Location:* ${userLocationLink}`;
+
+    // Two 1-Click Links
+    let printBillLink = `https://wa.me{encodeURIComponent(printBillText)}`;
+    let riderForwardLink = `https://wa.me{encodeURIComponent(riderOnlyMsg)}`;
+
+    // Main WhatsApp Message to PC
+    let msg = `*New Order – Son of Swaad*\n*Order Type: Home Delivery*\nPayment: ${payHeader}\n\n${itemsList}\nSubtotal: ₹${subtotal}\nGST (5%): ₹${gst}\n*Grand Total: ₹${grandTotal}*\n\n🖨️ *1-Click Thermal Bill (For Print):*\n${printBillLink}\n\n🛵 *1-Click Forward to Rider:*\n${riderForwardLink}`;
 
     const encoded = encodeURIComponent(msg), isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     window.open(isMobile ? `whatsapp://send?phone=${RESTAURANT_PHONE}&text=${encoded}` : `https://whatsapp.com{RESTAURANT_PHONE}&text=${encoded}`, "_blank");
@@ -337,4 +372,3 @@
 </script>
 </body>
 </html>
-
