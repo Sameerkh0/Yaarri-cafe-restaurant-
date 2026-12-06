@@ -369,11 +369,11 @@ function getLocation() {
   const btn = document.getElementById("locBtn");
   if (status) {
     status.style.color = "#ffd54f";
-    status.innerText = "⏳ Checking GPS & App Permissions...";
+    status.innerText = "⏳ Finding Exact GPS Satellite Pin...";
   }
-  if (btn) btn.innerText = "⏳ Getting Location...";
+  if (btn) btn.innerText = "⏳ Finding Exact GPS...";
 
-  // 1. Median & GoNative Native Trigger
+  // 1. Median & GoNative Native Android GPS
   try {
     if (window.median && median.android && median.android.geoLocation) {
       median.android.geoLocation.promptLocation();
@@ -386,47 +386,30 @@ function getLocation() {
     }
   } catch (e) {}
 
-  // 2. Browser GPS with Detailed Error Catching
+  // 2. Direct High-Accuracy GPS Only (No IP Address)
   if (navigator.geolocation) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact GPS Pin Attached!");
       },
       (err) => {
+        if (btn) btn.innerText = "📍 Attach Current Location";
         if (status) {
-          status.style.color = "#ffd54f";
-          status.innerText = "GPS Code " + err.code + " (" + err.message + ") - Trying Backup...";
+          status.style.color = "#ff8a80";
+          status.innerText = "❌ GPS Signal Weak: Phone Location ON karke dubara dabaye";
         }
-        runBackupLocation();
       },
-      { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
     );
   } else {
-    runBackupLocation();
+    if (btn) btn.innerText = "📍 Attach Current Location";
+    if (status) {
+      status.style.color = "#ff8a80";
+      status.innerText = "❌ GPS Not Supported on this device";
+    }
   }
 }
-
-function runBackupLocation() {
-  const status = document.getElementById("locStatus");
-  const btn = document.getElementById("locBtn");
-
-  fetch("https://ipwho.is")
-    .then(res => res.json())
-    .then(data => {
-      if (data && data.success && data.latitude && data.longitude) {
-        setFinalLocation(data.latitude, data.longitude, "✅ Area Pin Attached!");
-      } else {
-        throw new Error("Backup failed");
-      }
-    })
-    .catch(() => {
-      if (btn) btn.innerText = "📍 Attach Current Location";
-      if (status) {
-        status.style.color = "#ff8a80";
-        status.innerText = "❌ Error: Phone Settings > Apps > SON OF SWAAD > Location Allow karein";
-      }
-    });
-}
+  
   
      function placeDeliveryOrder() {
     const name = document.getElementById("custName").value.trim();
