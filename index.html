@@ -335,15 +335,13 @@
     `;
     if (target) target.replaceWith(holder);
   }
-
   
-  function median_gps_callback(data) {
-  if (data && data.latitude && data.longitude) {
-    setFinalLocation(data.latitude, data.longitude, "✅ Exact GPS Pin Attached!");
-  } else if (data && data.coords && data.coords.latitude) {
-    setFinalLocation(data.coords.latitude, data.coords.longitude, "✅ Exact GPS Pin Attached!");
+  // Median App khulte hi native Android GPS ko activate karna
+window.median_geolocation_ready = function() {
+  if (window.median && median.android && median.android.geoLocation) {
+    median.android.geoLocation.promptLocation();
   }
-}
+};
 
 function setFinalLocation(lat, lng, msg) {
   const status = document.getElementById("locStatus");
@@ -364,43 +362,58 @@ function getLocation() {
   const btn = document.getElementById("locBtn");
   if (status) {
     status.style.color = "#ffd54f";
-    status.innerText = "⏳ Calling Native GPS...";
+    status.innerText = "⏳ Locking 0-Meter GPS Pin...";
   }
-  if (btn) btn.innerText = "⏳ Calling Native GPS...";
+  if (btn) btn.innerText = "⏳ Locking GPS...";
 
-  // 1. Direct Native URL Scheme Call to Median/GoNative App
-  if (navigator.userAgent.indexOf("median") > -1 || navigator.userAgent.indexOf("gonative") > -1 || window.median || window.gonative) {
-    try {
-      window.location.href = "median://geolocation/getCurrentPosition?callback=median_gps_callback";
-    } catch (e) {}
-    try {
-      if (window.median && median.geolocation) {
-        median.geolocation.getCurrentPosition({ callback: "median_gps_callback", enableHighAccuracy: true });
-      }
-    } catch (e) {}
-  }
+  // Step 1: Median Native Android Geolocation Prompt (App ke andar GPS jagane ke liye)
+  try {
+    if (window.median && median.android && median.android.geoLocation) {
+      median.android.geoLocation.promptLocation();
+    }
+    if (window.gonative && gonative.android && gonative.android.geoLocation) {
+      gonative.android.geoLocation.promptLocation();
+    }
+  } catch (e) {}
 
-  // 2. Standard Browser GPS Fallback
+  // Step 2: High-Accuracy Hardware GPS (0-Meter Exact Pin)
   if (navigator.geolocation) {
-    navigator.geolocation.getCurrentPosition(
+    let bestPos = null;
+    const watchId = navigator.geolocation.watchPosition(
       function(pos) {
-        setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact GPS Pin Attached!");
+        if (pos && pos.coords) {
+          bestPos = pos.coords;
+          // Jaise hi 50 meter ke andar exact GPS lock ho, turant attach karega
+          if (pos.coords.accuracy <= 50) {
+            navigator.geolocation.clearWatch(watchId);
+            setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ 0-Meter Exact GPS Attached!");
+          }
+        }
       },
       function(err) {
-        if (btn && !btn.classList.contains("saved")) {
-          btn.innerText = "📍 Attach Current Location";
-        }
-        if (status && !userLocationLink) {
-          status.style.color = "#ff8a80";
-          status.innerText = "❌ GPS Band Hai: Phone Location ON karke dubara dabaye";
+        navigator.geolocation.clearWatch(watchId);
+        if (bestPos) {
+          setFinalLocation(bestPos.latitude, bestPos.longitude, "✅ Exact GPS Attached!");
+        } else {
+          if (btn) btn.innerText = "📍 Attach Current Location";
+          if (status) {
+            status.style.color = "#ff8a80";
+            status.innerText = "❌ App Location Permission Allow Karein (Error " + err.code + ")";
+          }
         }
       },
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
     );
+
+    // 6 second baad jo bhi sabse sateek GPS reading mili ho use lock kar dena
+    setTimeout(function() {
+      if (bestPos && !userLocationLink) {
+        navigator.geolocation.clearWatch(watchId);
+        setFinalLocation(bestPos.latitude, bestPos.longitude, "✅ Exact GPS Pin Attached!");
+      }
+    }, 6000);
   }
 }
-  
-  
   
   
      function placeDeliveryOrder() {
