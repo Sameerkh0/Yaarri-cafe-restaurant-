@@ -312,6 +312,7 @@
   }
 
   function getLocation() {
+  if (window.median && median.android && median.android.geoLocation) { median.android.geoLocation.promptLocationServices(); }
   const status = document.getElementById("locationStatus");
   const btn = document.getElementById("locBtn") || event.currentTarget;
   if (!navigator.geolocation) {
