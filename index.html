@@ -310,17 +310,38 @@
     `;
     if (target) target.replaceWith(holder);
   }
-
-  function getLocation() {
-  if (window.median && median.android && median.android.geoLocation) { median.android.geoLocation.promptLocationServices(); }
+   function getLocation() {
+  if (window.median && median.android && median.android.geoLocation) {
+    median.android.geoLocation.promptLocationServices();
+  }
   const status = document.getElementById("locationStatus");
   const btn = document.getElementById("locBtn") || event.currentTarget;
+  if (status) status.innerText = "Fetching your location...";
+  if (btn) btn.innerText = "⏳ Fetching Location...";
+  function fallbackLocation() {
+    fetch("https://ipapi.co" + "/json/")
+     .then(r => r.json())
+      .then(d => {
+        if (d && d.latitude && d.longitude) {
+          userLocationLink = "https://google.com" + "/maps" + "?q=" + d.latitude + "," + d.longitude;
+          if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
+          if (status) status.innerText = "Area location pin attached!";
+        } else {
+          if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
+          if (status) status.innerText = "Enter address manually above.";
+        }
+      })
+      .catch(() => {
+        if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
+        if (status) status.innerText = "Enter address manually above.";
+      });
+  }
+
   if (!navigator.geolocation) {
-    if (status) status.innerText = "Geolocation not supported";
+    fallbackLocation();
     return;
   }
-  if (status) status.innerText = "Fetching your current GPS location...";
-  if (btn) btn.innerText = "⏳ Fetching Location...";
+
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       userLocationLink = "https://google.com" + "/maps" + "?q=" + pos.coords.latitude + "," + pos.coords.longitude;
@@ -328,22 +349,11 @@
       if (status) status.innerText = "Live Google Maps pin attached!";
     },
     () => {
-      navigator.geolocation.getCurrentPosition(
-        (pos2) => {
-          userLocationLink = "https://google.com" + "/maps" + "?q=" + pos2.coords.latitude + "," + pos2.coords.longitude;
-          if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
-          if (status) status.innerText = "Live Google Maps pin attached!";
-        },
-        () => {
-          if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
-          if (status) { status.style.color = "#ff8a80"; status.innerText = "Please turn ON phone GPS & try again."; }
-        },
-        { enableHighAccuracy: false, timeout: 8000 }
-      );
+      fallbackLocation();
     },
-    { enableHighAccuracy: true, timeout: 5000 }
+    { enableHighAccuracy: false, timeout: 4000 }
   );
-  }
+   }
 
       function placeDeliveryOrder() {
     const name = document.getElementById("custName").value.trim();
