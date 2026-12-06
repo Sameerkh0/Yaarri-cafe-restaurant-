@@ -356,15 +356,7 @@ function getLocation() {
   const btn = document.getElementById("locBtn") || event.currentTarget;
   if (status) { status.style.color = "#81c784"; status.innerText = "Fetching exact GPS pin..."; }
   if (btn) btn.innerText = "⏳ Getting Exact GPS...";
-  setTimeout(() => {
-  if (!userLocationLink) {
-    if (btn) btn.innerText = "📌 Attach Exact GPS Location";
-    if (status) {
-      status.style.color = "#ef5350";
-      status.innerText = "GPS nahi mila, dobara try karo";
-    }
-  }
-}, 20000);
+  
   if (window.median) {
     if (median.android && median.android.geoLocation) {
       median.android.geoLocation.promptLocationServices();
@@ -381,8 +373,7 @@ function getLocation() {
         if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Exact Location Pinned"; }
         if (status) { status.style.color = "#81c784"; status.innerText = "Exact 0m GPS Pin Attached!"; }
       },
-      (e) => {
-  alert("GPS error: " + e.code + " - " + e.message);
+      () => {
         const watchId = navigator.geolocation.watchPosition(
           (pos2) => {
             navigator.geolocation.clearWatch(watchId);
