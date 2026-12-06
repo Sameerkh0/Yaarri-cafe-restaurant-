@@ -311,18 +311,19 @@
   }
   
  function getLocation() {
-    const status = document.getElementById("locStatus"), btn = document.getElementById("locBtn");
-    if (!navigator.geolocation) { status.innerText = "GPS location is not supported by your browser."; return; }
-    status.innerText = "Fetching your current location...";
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        userLocationLink = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
-        btn.classList.add("saved"); btn.innerText = "✅ Location Pin Attached";
-        status.innerText = "Live Google Maps pin attached to your order!";
-      },
-      () => { status.style.color = "#ff8a80"; status.innerText = "Location permission denied. Please enable GPS."; }
-    );
-  }
+  const status = document.getElementById("locationStatus");
+  const btn = document.getElementById("locBtn");
+  if (!navigator.geolocation) { status.innerText = "Geolocation not supported"; return; }
+  status.innerText = "Fetching your current GPS location...";
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      userLocationLink = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
+      if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
+      status.innerText = "Live Google Maps pin attached!";
+    },
+    () => { status.style.color = "#ff8a80"; status.innerText = "Location access denied."; }
+  );
+ }
 
       function placeDeliveryOrder() {
     const name = document.getElementById("custName").value.trim();
