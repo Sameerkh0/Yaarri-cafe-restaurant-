@@ -107,12 +107,13 @@
 </div>
 <div class="container">
   <div id="menuList"></div>
-  <div class="card-box">
+    <div class="card-box">
     <h2>📍 Delivery Details</h2>
-    <div class="form-group"><input type="text" id="custName" placeholder="Full Name *" /></div>
-    <div class="form-group"><input type="tel" id="custPhone" placeholder="Mobile Number *" /></div>
-    <div class="form-group"><textarea id="custAddress" rows="2" placeholder="Complete Address (House No, Street, Area) *"></textarea></div>
-    <div class="form-group"><input type="text" id="custLandmark" placeholder="Nearby Landmark *" /></div>
+    <div class="form-group"><input type="text" id="custName" placeholder="Customer Name *" /></div>
+    <div class="form-group"><input type="tel" id="custPhone" placeholder="Customer Phone Number *" /></div>
+    <div class="form-group"><input type="text" id="custArea" placeholder="Area Name *" /></div>
+    <div class="form-group"><input type="text" id="custBuilding" placeholder="Building Name *" /></div>
+    <div class="form-group"><input type="text" id="custRoom" placeholder="Room Number or Villa Number *" /></div>
     <button type="button" class="loc-btn" id="locBtn" onclick="getLocation()">📌 Attach Current Location Pin (GPS)</button>
     <span id="locStatus"></span>
   </div>
@@ -138,6 +139,23 @@
     <span id="grandTotalDisplay">₹0 (Incl. 5% GST)</span>
   </div>
   <button class="place-btn" onclick="placeDeliveryOrder()">Place Order</button>
+</div>
+  <!-- Rider Digital Slip View (Opens Automatically on Rider Link) -->
+<div id="riderSlipScreen" style="display:none; max-width:480px; margin:20px auto; padding:16px;">
+  <div id="slipCard" style="background:#fff; color:#111; border-radius:16px; padding:20px; border:3px solid #d81b60; box-shadow:0 8px 25px rgba(0,0,0,0.5);">
+    <div style="text-align:center; border-bottom:2px dashed #ccc; padding-bottom:12px; margin-bottom:14px;">
+      <img src="logo.jpg" style="width:70px; height:70px; border-radius:50%; object-fit:cover; border:2px solid #d81b60;" />
+      <h2 style="color:#7a0c18; margin-top:6px; font-size:22px;">Son of Swaad</h2>
+      <span style="font-size:12px; color:#555; font-weight:700;">DELIVERY DISPATCH SLIP</span>
+    </div>
+    <div id="slipContent" style="font-size:15px; line-height:1.7;"></div>
+    <a id="slipMapBtn" href="#" target="_blank" style="display:block; text-align:center; background:#1976d2; color:#fff; padding:13px; border-radius:10px; font-weight:800; text-decoration:none; margin-top:16px; font-size:15px;">
+      📍 Open Direct Google Maps Location
+    </a>
+    <button onclick="window.print()" style="width:100%; background:#2e7d32; color:#fff; border:none; padding:12px; border-radius:10px; font-weight:800; margin-top:10px; font-size:14px; cursor:pointer;">
+      📄 Save as PDF / Print Slip
+    </button>
+  </div>
 </div>
 <script>
   const RESTAURANT_PHONE = "971558107469";
@@ -306,11 +324,12 @@
     );
   }
 
-    function placeDeliveryOrder() {
+      function placeDeliveryOrder() {
     const name = document.getElementById("custName").value.trim();
     const phone = document.getElementById("custPhone").value.trim();
-    const address = document.getElementById("custAddress").value.trim();
-    const landmark = document.getElementById("custLandmark").value.trim();
+    const area = document.getElementById("custArea").value.trim();
+    const building = document.getElementById("custBuilding").value.trim();
+    const room = document.getElementById("custRoom").value.trim();
     const upiRef = document.getElementById("upiRefInput").value.trim();
 
     let itemsList = "", subtotal = 0;
@@ -320,61 +339,85 @@
       subtotal += itemTotal;
       itemsList += `${cart[id]} x ${item.dishName}${item.noBracket ? "" : ` (${item.label})`} – ₹${itemTotal}\n`;
     }
+
     if (subtotal === 0) { alert("Please select at least one item from the menu!"); return; }
-    if (!name || !phone || !address || !landmark) { alert("Please fill in Full Name, Mobile Number, Complete Address, and Landmark!"); return; }
+    if (!name || !phone || !area || !building || !room) {
+      alert("Please fill in Name, Phone, Area Name, Building Name, and Room/Villa Number!");
+      return;
+    }
 
-    const gst = Math.round(subtotal * 0.05), grandTotal = subtotal + gst;
-    const now = new Date().toLocaleString("en-IN", { dateStyle: "short", timeStyle: "short" });
-    let payHeader = selectedPayment === "UPI" ? `✅ *PAID ON UPI* ${upiRef ? `(UTR: ${upiRef})` : "(Verify on PC)"}` : `💵 *CASH ON DELIVERY (COD)*`;
-    let payPlain = selectedPayment === "UPI" ? `PAID ON UPI ${upiRef ? `(UTR: ${upiRef})` : ""}` : `CASH ON DELIVERY (COD)`;
-    let riderPay = selectedPayment === "UPI" ? `₹0 (ALREADY PAID ON UPI)` : `₹${grandTotal} (COLLECT CASH)`;
+    const gst = Math.round(subtotal * 0.05);
+    const grandTotal = subtotal + gst;
+    let payStatus = selectedPayment === "UPI"
+      ? `PAID ON UPI ${upiRef ? `(UTR: ${upiRef})` : ""}`
+      : `CASH ON DELIVERY (Collect ₹${grandTotal})`;
 
-    // 1. Clean Thermal Bill Format (For Printer Link)
-    let printBillText =
-`================================
-         SON OF SWAAD
-      Home Delivery Receipt
-================================
-Date: ${now}
-Customer: ${name}
-Phone: ${phone}
-Address: ${address}
-Landmark: ${landmark}
---------------------------------
-ITEM                  QTY  AMT
---------------------------------
+    const slipData = {
+      n: name, p: phone, a: area, b: building, r: room,
+      pay: payStatus, items: itemsList.trim(), tot: grandTotal, map: userLocationLink
+    };
+    const encodedSlip = btoa(encodeURIComponent(JSON.stringify(slipData)));
+    const baseUrl = window.location.origin + window.location.pathname;
+    const riderSlipUrl = baseUrl + "?slip=" + encodedSlip;
+
+    let msg =
+`*New Order – Son of Swaad*
+*Payment:* ${payStatus}
+
+*Order Items:*
 ${itemsList.trim()}
---------------------------------
-Subtotal:              ₹${subtotal}
-GST (5%):              ₹${gst}
-GRAND TOTAL:           ₹${grandTotal}
---------------------------------
-Payment: ${payPlain}
-================================
-   Thank You! Visit Again!
-================================`;
 
-    // 2. Rider Only Message (For Rider Link)
-    let riderOnlyMsg = `🛵 *DELIVERY DETAILS – Son of Swaad*\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n*Landmark:* ${landmark}\n*Payment:* ${riderPay}\n*Location:* ${userLocationLink}`;
+Subtotal: ₹${subtotal}
+GST (5%): ₹${gst}
+*Grand Total: ₹${grandTotal}*
 
-        // Parmanu 1-Click Universal WhatsApp Link Builder
-    function makeWaLink(textStr) {
-      let u = new URL("https://whatsapp.com");
-      u.searchParams.set("text", textStr);
-      return u.toString();
-    }
+*Customer:* ${name} (${phone})
+*Address:* ${area}, ${building}, Room/Villa: ${room}
 
-    let printBillLink = makeWaLink(printBillText);
-    let riderForwardLink = makeWaLink(riderOnlyMsg);
+🛵 *Copy & Forward This Link to Rider:*
+${riderSlipUrl}`;
 
-    // Main WhatsApp Message to PC
-    let msg = `*New Order – Son of Swaad*\n*Order Type: Home Delivery*\nPayment: ${payHeader}\n\n${itemsList}\nSubtotal: ₹${subtotal}\nGST (5%): ₹${gst}\n*Grand Total: ₹${grandTotal}*\n\n🖨️ *1-Click Thermal Bill (For Print):*\n${printBillLink}\n\n🛵 *1-Click Forward to Rider:*\n${riderForwardLink}`;
-
-    const encoded = encodeURIComponent(msg), isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const encoded = encodeURIComponent(msg);
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
     window.open(isMobile ? `whatsapp://send?phone=${RESTAURANT_PHONE}&text=${encoded}` : `https://whatsapp.com{RESTAURANT_PHONE}&text=${encoded}`, "_blank");
+  }
+
+  (function checkRiderSlip() {
+    const params = new URLSearchParams(window.location.search);
+    const slipParam = params.get("slip");
+    if (slipParam) {
+      try {
+        const d = JSON.parse(decodeURIComponent(atob(slipParam)));
+        document.getElementById("splashScreen").style.display = "none";
+        document.querySelector(".brand-hero").style.display = "none";
+        document.querySelector(".container").style.display = "none";
+        document.querySelector(".bottom-bar").style.display = "none";
+
+        const screen = document.getElementById("riderSlipScreen");
+        screen.style.display = "block";
+        document.getElementById("slipContent").innerHTML = `
+          <div style="background:#fce4ec; color:#880e4f; padding:8px 12px; border-radius:8px; font-weight:800; margin-bottom:12px; text-align:center;">
+            Order: ${d.pay}
+          </div>
+          <p><strong>Order Items:</strong><br/>${d.items.replace(/\n/g, "<br/>")}</p>
+          <hr style="border:none; border-top:1px dashed #ccc; margin:10px 0;"/>
+          <p><strong>Customer Name:</strong> ${d.n}</p>
+          <p><strong>Customer Phone:</strong> <a href="tel:${d.p}" style="color:#1976d2; font-weight:bold;">${d.p}</a></p>
+          <p><strong>Area Name:</strong> ${d.a}</p>
+          <p><strong>Building Name:</strong> ${d.b}</p>
+          <p><strong>Room / Villa No:</strong> ${d.r}</p>
+        `;
+        const mapBtn = document.getElementById("slipMapBtn");
+        if (d.map && d.map.startsWith("http")) {
+          mapBtn.href = d.map;
+        } else {
+          mapBtn.style.display = "none";
+        }
+      } catch (e) { console.error(e); }
+    } else {
+      renderMenu();
     }
-  
-  renderMenu();
+  })();
 </script>
 </body>
 </html>
