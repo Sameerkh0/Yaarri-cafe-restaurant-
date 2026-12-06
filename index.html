@@ -335,52 +335,41 @@
     `;
     if (target) target.replaceWith(holder);
   }
-   function getLocation() {
+   if (window.median && median.android && median.android.geoLocation) {
+  median.android.geoLocation.promptLocationServices();
+}
+
+function getLocation() {
   if (window.median && median.android && median.android.geoLocation) {
     median.android.geoLocation.promptLocationServices();
   }
   const status = document.getElementById("locationStatus");
   const btn = document.getElementById("locBtn") || event.currentTarget;
-  if (status) status.innerText = "Fetching your location...";
-  if (btn) btn.innerText = "⏳ Fetching Location...";
-  function fallbackLocation() {
-    fetch("https://ipapi.co" + "/json/")
-     .then(r => r.json())
-      .then(d => {
-        if (d && d.latitude && d.longitude) {
-         userLocationLink = "https://" + "maps." + "google.com" + "/?q=" + d.latitude + "," + d.longitude;
-          if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
-          if (status) status.innerText = "Area location pin attached!";
-        } else {
-          if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
-          if (status) status.innerText = "Enter address manually above.";
-        }
-      })
-      .catch(() => {
-        if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
-        if (status) status.innerText = "Enter address manually above.";
-      });
-  }
+  if (status) { status.style.color = "#81c784"; status.innerText = "Locking exact GPS satellite pin..."; }
+  if (btn) btn.innerText = "⏳ Getting Exact GPS...";
 
   if (!navigator.geolocation) {
-    fallbackLocation();
+    if (status) status.innerText = "GPS not supported on this device.";
     return;
   }
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       userLocationLink = "https://" + "maps." + "google.com" + "/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
-      if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
-      if (status) status.innerText = "Live Google Maps pin attached!";
+      if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Exact Location Pinned"; }
+      if (status) status.innerText = "Exact GPS pin attached! (Accuracy: " + Math.round(pos.coords.accuracy) + "m)";
     },
-    () => {
-      fallbackLocation();
+    (err) => {
+      if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
+      if (status) {
+        status.style.color = "#ff8a80";
+        status.innerText = "GPS signal weak. Step near window/outdoor & tap again.";
+      }
     },
-    { enableHighAccuracy: false, timeout: 4000 }
+    { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
   );
-   }
-
-      function placeDeliveryOrder() {
+}
+     function placeDeliveryOrder() {
     const name = document.getElementById("custName").value.trim();
     const phone = document.getElementById("custPhone").value.trim();
     const area = document.getElementById("custArea").value.trim();
