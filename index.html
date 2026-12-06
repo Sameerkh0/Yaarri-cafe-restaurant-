@@ -323,7 +323,7 @@
      .then(r => r.json())
       .then(d => {
         if (d && d.latitude && d.longitude) {
-         userLocationLink = "https://google.com" + "/?q=" + d.latitude + "," + d.longitude;
+         userLocationLink = "https://" + "maps." + "google.com" + "/?q=" + d.latitude + "," + d.longitude;
           if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
           if (status) status.innerText = "Area location pin attached!";
         } else {
@@ -344,7 +344,7 @@
 
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      userLocationLink = "https://google.com" + "/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
+      userLocationLink = "https://" + "maps." + "google.com" + "/?q=" + pos.coords.latitude + "," + pos.coords.longitude;
       if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
       if (status) status.innerText = "Live Google Maps pin attached!";
     },
