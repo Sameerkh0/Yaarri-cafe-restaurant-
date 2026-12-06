@@ -353,7 +353,7 @@ function median_geolocation_received(data) {
 function setFinalLocation(lat, lng, msg) {
   const status = document.getElementById("locStatus");
   const btn = document.getElementById("locBtn");
-  userLocationLink = "https://google.com" + lat + "," + lng;
+    userLocationLink = "https://" + "https://google.com" + lat + "," + lng;
   if (btn) {
     btn.classList.add("saved");
     btn.innerText = "✅ Location Attached";
