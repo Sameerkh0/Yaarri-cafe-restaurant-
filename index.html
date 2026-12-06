@@ -309,8 +309,8 @@
     `;
     if (target) target.replaceWith(holder);
   }
-  
- function getLocation() {
+
+  function getLocation() {
   const status = document.getElementById("locationStatus");
   const btn = document.getElementById("locBtn") || event.currentTarget;
   if (!navigator.geolocation) {
@@ -321,16 +321,27 @@
   if (btn) btn.innerText = "⏳ Fetching Location...";
   navigator.geolocation.getCurrentPosition(
     (pos) => {
-      userLocationLink = "https://google.com" + pos.coords.latitude + "," + pos.coords.longitude;
+      userLocationLink = "https://google.com" + "/maps" + "?q=" + pos.coords.latitude + "," + pos.coords.longitude;
       if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
       if (status) status.innerText = "Live Google Maps pin attached!";
     },
     () => {
-      if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
-      if (status) { status.style.color = "#ff8a80"; status.innerText = "Location access denied."; }
-    }
+      navigator.geolocation.getCurrentPosition(
+        (pos2) => {
+          userLocationLink = "https://google.com" + "/maps" + "?q=" + pos2.coords.latitude + "," + pos2.coords.longitude;
+          if (btn) { btn.classList.add("saved"); btn.innerText = "✅ Location Pinned"; }
+          if (status) status.innerText = "Live Google Maps pin attached!";
+        },
+        () => {
+          if (btn) btn.innerText = "📌 Attach Current Location Pin (GPS)";
+          if (status) { status.style.color = "#ff8a80"; status.innerText = "Please turn ON phone GPS & try again."; }
+        },
+        { enableHighAccuracy: false, timeout: 8000 }
+      );
+    },
+    { enableHighAccuracy: true, timeout: 5000 }
   );
- }
+  }
 
       function placeDeliveryOrder() {
     const name = document.getElementById("custName").value.trim();
