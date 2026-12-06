@@ -336,14 +336,7 @@
     if (target) target.replaceWith(holder);
   }
   
-  // Median App khulte hi native Android GPS ko activate karna
-window.median_geolocation_ready = function() {
-  if (window.median && median.android && median.android.geoLocation) {
-    median.android.geoLocation.promptLocation();
-  }
-};
-
-function setFinalLocation(lat, lng, msg) {
+  function setFinalLocation(lat, lng, msg) {
   const status = document.getElementById("locStatus");
   const btn = document.getElementById("locBtn");
   userLocationLink = "https://www." + String.fromCharCode(103,111,111,103,108,101) + ".com/maps?q=" + lat + "," + lng;
@@ -362,57 +355,46 @@ function getLocation() {
   const btn = document.getElementById("locBtn");
   if (status) {
     status.style.color = "#ffd54f";
-    status.innerText = "⏳ Locking 0-Meter GPS Pin...";
+    status.innerText = "⏳ Detecting Location...";
   }
-  if (btn) btn.innerText = "⏳ Locking GPS...";
+  if (btn) btn.innerText = "⏳ Detecting...";
 
-  // Step 1: Median Native Android Geolocation Prompt (App ke andar GPS jagane ke liye)
+  // Median Native Bridge trigger (agar available ho)
   try {
     if (window.median && median.android && median.android.geoLocation) {
       median.android.geoLocation.promptLocation();
     }
-    if (window.gonative && gonative.android && gonative.android.geoLocation) {
-      gonative.android.geoLocation.promptLocation();
-    }
   } catch (e) {}
 
-  // Step 2: High-Accuracy Hardware GPS (0-Meter Exact Pin)
-  if (navigator.geolocation) {
-    let bestPos = null;
-    const watchId = navigator.geolocation.watchPosition(
-      function(pos) {
-        if (pos && pos.coords) {
-          bestPos = pos.coords;
-          // Jaise hi 50 meter ke andar exact GPS lock ho, turant attach karega
-          if (pos.coords.accuracy <= 50) {
-            navigator.geolocation.clearWatch(watchId);
-            setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ 0-Meter Exact GPS Attached!");
-          }
-        }
-      },
-      function(err) {
-        navigator.geolocation.clearWatch(watchId);
-        if (bestPos) {
-          setFinalLocation(bestPos.latitude, bestPos.longitude, "✅ Exact GPS Attached!");
-        } else {
+  if (!navigator.geolocation) {
+    if (btn) btn.innerText = "📍 Attach Current Location";
+    if (status) status.innerText = "❌ Geolocation not supported";
+    return;
+  }
+
+  // Step 1: Pehle Fine Location (Precise GPS) try karega
+  navigator.geolocation.getCurrentPosition(
+    function(pos) {
+      setFinalLocation(pos.coords.latitude, pos.coords.longitude, "✅ Exact GPS Pin Attached!");
+    },
+    function(err) {
+      // Step 2: Agar Android Fine Location reject kare ya Approximate de, to turant Coarse Location accept karega (No Rejection!)
+      navigator.geolocation.getCurrentPosition(
+        function(pos2) {
+          setFinalLocation(pos2.coords.latitude, pos2.coords.longitude, "✅ Location Pin Attached!");
+        },
+        function(err2) {
           if (btn) btn.innerText = "📍 Attach Current Location";
           if (status) {
             status.style.color = "#ff8a80";
-            status.innerText = "❌ App Location Permission Allow Karein (Error " + err.code + ")";
+            status.innerText = "❌ Phone Settings > Apps > SON OF SWAAD > Location Allow Karein";
           }
-        }
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-    );
-
-    // 6 second baad jo bhi sabse sateek GPS reading mili ho use lock kar dena
-    setTimeout(function() {
-      if (bestPos && !userLocationLink) {
-        navigator.geolocation.clearWatch(watchId);
-        setFinalLocation(bestPos.latitude, bestPos.longitude, "✅ Exact GPS Pin Attached!");
-      }
-    }, 6000);
-  }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    },
+    { enableHighAccuracy: true, timeout: 5000, maximumAge: 0 }
+  );
 }
   
   
