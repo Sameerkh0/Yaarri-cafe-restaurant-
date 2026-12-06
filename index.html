@@ -584,49 +584,43 @@ placeDeliveryOrder = function() {
 };
 
 loadSavedAddress();
-  function scheduleDailyFoodNotifications() {
-  if (localStorage.getItem("sos_notifs_scheduled_v4") === "yes") return;
+  function initSmartMealNotifications() {
+  if ("Notification" in window && Notification.permission === "default") {
+    Notification.requestPermission();
+  }
 
-  function nextTime(hour, minute) {
+  function checkAndTriggerMealAlert() {
     const now = new Date();
-    const target = new Date();
-    target.setHours(hour, minute, 0, 0);
-    if (target <= now) target.setDate(target.getDate() + 1);
-    return Math.floor(target.getTime() / 1000);
+    const h = now.getHours();
+    const m = now.getMinutes();
+    const todayKey = now.toDateString();
+    let slot = null;
+
+    if (h === 8 && m >= 0 && m <= 30) {
+      slot = { id: "morning", title: "🌅☕ Good Morning from Son of Swaad! ✨", body: "🫖 Subah ki garma-garam Hot Tea aur Nashta taiyaar hai! 😋 Abhi order karein 📲" };
+    } else if (h === 12 && m >= 30 && m <= 59) {
+      slot = { id: "lunch", title: "🍛🔥 Lunch Time! Bhook Lagi Hai? 😋", body: "🥘 Garma-garam Veg Biryani aur Dal Tadka 1-click mein ghar mangwayein! 🛵💨" };
+    } else if ((h === 19 && m >= 30) || h === 20) {
+      slot = { id: "dinner", title: "🌙🍽️ Dinner Special — Son of Swaad ✨", body: "🍲 Raat ke khane ki chinta chhodiye! Apni pasand ki dish abhi order karein ❤️🛵" };
+    }
+
+    if (slot && localStorage.getItem("sos_alert_" + todayKey + "_" + slot.id) !== "1") {
+      localStorage.setItem("sos_alert_" + todayKey + "_" + slot.id, "1");
+      if ("Notification" in window && Notification.permission === "granted") {
+        new Notification(slot.title, { body: slot.body, icon: "logo.jpg" });
+      }
+      const banner = document.createElement("div");
+      banner.style.cssText = "position:fixed;top:14px;left:14px;right:14px;background:linear-gradient(135deg,#880e4f,#d81b60);color:#fff;padding:14px 16px;border-radius:14px;box-shadow:0 8px 25px rgba(0,0,0,0.6);z-index:9999;border:1px solid #ff80ab;font-family:sans-serif;";
+      banner.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;"><div><div style="font-weight:bold;font-size:15px;">${slot.title}</div><div style="font-size:13px;margin-top:4px;color:#ffe4ec;">${slot.body}</div></div><button onclick="this.parentElement.parentElement.remove()" style="background:none;border:none;color:#fff;font-size:18px;font-weight:bold;cursor:pointer;">✕</button></div>`;
+      document.body.appendChild(banner);
+    }
   }
 
-  // Median.co Android App Native Local Notifications
-  if (window.median && median.localNotifications && median.localNotifications.schedule) {
-    median.localNotifications.schedule({
-      notifications: [
-        {
-          id: 800,
-          title: "🌅☕ Good Morning from Son of Swaad! ✨",
-          text: "🫖 Subah ki garma-garam Hot Tea aur Nashta taiyaar hai! 😋 Abhi order karein 📲",
-          firstAt: nextTime(8, 0),
-          every: "day"
-        },
-        {
-          id: 1230,
-          title: "🍛🔥 Lunch Time! Bhook Lagi Hai? 😋",
-          text: "🥘 Garma-garam Veg Biryani aur Dal Tadka 1-click mein ghar mangwayein! 🛵💨",
-          firstAt: nextTime(12, 30),
-          every: "day"
-        },
-        {
-          id: 1930,
-          title: "🌙🍽️ Dinner Special — Son of Swaad ✨",
-          text: "🍲 Raat ke khane ki chinta chhodiye! Apni pasand ki dish abhi order karein ❤️🛵",
-          firstAt: nextTime(19, 30),
-          every: "day"
-        }
-      ]
-    });
-    localStorage.setItem("sos_notifs_scheduled_v4", "yes");
-  }
+  checkAndTriggerMealAlert();
+  setInterval(checkAndTriggerMealAlert, 60000);
 }
 
-scheduleDailyFoodNotifications();
+initSmartMealNotifications();
   renderMenu();
 </script>
 </body>
