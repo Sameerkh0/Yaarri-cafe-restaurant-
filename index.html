@@ -584,6 +584,49 @@ placeDeliveryOrder = function() {
 };
 
 loadSavedAddress();
+  function scheduleDailyFoodNotifications() {
+  if (localStorage.getItem("sos_notifs_scheduled_v4") === "yes") return;
+
+  function nextTime(hour, minute) {
+    const now = new Date();
+    const target = new Date();
+    target.setHours(hour, minute, 0, 0);
+    if (target <= now) target.setDate(target.getDate() + 1);
+    return Math.floor(target.getTime() / 1000);
+  }
+
+  // Median.co Android App Native Local Notifications
+  if (window.median && median.localNotifications && median.localNotifications.schedule) {
+    median.localNotifications.schedule({
+      notifications: [
+        {
+          id: 800,
+          title: "🌅☕ Good Morning from Son of Swaad! ✨",
+          text: "🫖 Subah ki garma-garam Hot Tea aur Nashta taiyaar hai! 😋 Abhi order karein 📲",
+          firstAt: nextTime(8, 0),
+          every: "day"
+        },
+        {
+          id: 1230,
+          title: "🍛🔥 Lunch Time! Bhook Lagi Hai? 😋",
+          text: "🥘 Garma-garam Veg Biryani aur Dal Tadka 1-click mein ghar mangwayein! 🛵💨",
+          firstAt: nextTime(12, 30),
+          every: "day"
+        },
+        {
+          id: 1930,
+          title: "🌙🍽️ Dinner Special — Son of Swaad ✨",
+          text: "🍲 Raat ke khane ki chinta chhodiye! Apni pasand ki dish abhi order karein ❤️🛵",
+          firstAt: nextTime(19, 30),
+          every: "day"
+        }
+      ]
+    });
+    localStorage.setItem("sos_notifs_scheduled_v4", "yes");
+  }
+}
+
+scheduleDailyFoodNotifications();
   renderMenu();
 </script>
 </body>
