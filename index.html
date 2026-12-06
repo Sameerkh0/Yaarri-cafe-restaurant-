@@ -359,12 +359,15 @@ function getLocation() {
   }
   if (btn) btn.innerText = "⏳ Detecting...";
 
-  // Median Native Bridge trigger (agar available ho)
-  try {
-    if (window.median && median.android && median.android.geoLocation) {
-      median.android.geoLocation.promptLocation();
+    // GitHub Native APK GPS Bridge
+  if (window.AndroidNativeGPS) {
+    var coords = window.AndroidNativeGPS.getCoords();
+    if (coords && coords.indexOf(',') > 0) {
+      var parts = coords.split(',');
+      setFinalLocation(parts[0], parts[1]);
+      return;
     }
-  } catch (e) {}
+  }
 
   if (!navigator.geolocation) {
     if (btn) btn.innerText = "📍 Attach Current Location";
