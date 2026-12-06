@@ -358,9 +358,9 @@ Payment: ${payPlain}
     let riderOnlyMsg = `🛵 *DELIVERY DETAILS – Son of Swaad*\n*Customer:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n*Landmark:* ${landmark}\n*Payment:* ${riderPay}\n*Location:* ${userLocationLink}`;
 
     // Two 1-Click Links
-    let printBillLink = `https://wa.me{encodeURIComponent(printBillText)}`;
-    let riderForwardLink = `https://wa.me{encodeURIComponent(riderOnlyMsg)}`;
-
+        let printBillLink = "https://wa.me" + encodeURIComponent(printBillText);
+    let riderForwardLink = "https://wa.me" + encodeURIComponent(riderOnlyMsg);
+      
     // Main WhatsApp Message to PC
     let msg = `*New Order – Son of Swaad*\n*Order Type: Home Delivery*\nPayment: ${payHeader}\n\n${itemsList}\nSubtotal: ₹${subtotal}\nGST (5%): ₹${gst}\n*Grand Total: ₹${grandTotal}*\n\n🖨️ *1-Click Thermal Bill (For Print):*\n${printBillLink}\n\n🛵 *1-Click Forward to Rider:*\n${riderForwardLink}`;
 
