@@ -286,26 +286,19 @@ window.addEventListener("load", () => {
   const origRender = window.renderMenu;
   window.renderMenu = function() {
     renderCategoryBar();
-    const list = document.getElementById("menuList");
-    list.innerHTML = "";
-    const filteredDishes = activeCategory === "All" 
-      ? dishes 
-      : dishes.filter(d => (d.cat || CAT_BY_ID[d.variants[0]?.id]) === activeCategory);
-
-    filteredDishes.forEach(dish => {
-      let variantsHtml = "";
-      dish.variants.forEach(v => {
-        const qty = cart[v.id] || 0;
-        const btn = qty === 0
-          ? `<button class="add-btn" onclick="updateQty(${v.id}, 1)">ADD</button>`
-          : `<div class="qty-box"><button onclick="updateQty(${v.id}, -1)">-</button><span>${qty}</span><button onclick="updateQty(${v.id}, 1)">+</button></div>`;
-        variantsHtml += `<div class="variant-row"><div><div class="v-label">${v.label}</div><div class="v-price">₹${v.price}</div></div>${btn}</div>`;
-      });
-      list.innerHTML += `<div class="dish-card"><img src="${dish.img}" class="dish-img"><div class="dish-info"><h3>${dish.name}</h3>${variantsHtml}</div></div>`;
-    });
+    const allDishes = [...dishes];
+    const filtered = activeCategory === "All"
+      ? allDishes
+      : allDishes.filter(d => (d.cat || CAT_BY_ID[d.variants[0]?.id]) === activeCategory);
+    dishes.length = 0;
+    dishes.push(...filtered);
+    origRender();
+    dishes.length = 0;
+    dishes.push(...allDishes);
   };
   renderMenu();
 });
+  
           
   let cart = {}, userLocationLink = "Location Pin Not Attached", selectedPayment = "COD", currentGrandTotal = 0;
 
