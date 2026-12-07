@@ -83,14 +83,19 @@
       align-items: stretch;
       padding: 0;
       border: 1px solid #3a2227;
+      position: sticky;
+      top: 8px;
+      z-index: 50;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.9);
     }
     .dish-card.expanded .dish-banner-img {
       width: 100%;
-      height: auto;
-      max-height: none;
+      max-height: 240px;
       border-radius: 0;
       object-fit: contain;
+      background: #12090b;
     }
+    
     .dish-card.expanded .dish-body {
       padding: 14px 16px 16px;
     }
@@ -525,10 +530,15 @@ function renderCategoryBar() {
       return null;
     }
 
-    function renderMenu() {
+        function renderMenu() {
       const list = document.getElementById("menuList");
       list.innerHTML = "";
-      dishes.forEach(dish => {
+      const orderedDishes = [...dishes].sort((a, b) => {
+        if (a.name === expandedDishName) return -1;
+        if (b.name === expandedDishName) return 1;
+        return 0;
+      });
+      orderedDishes.forEach(dish => {
         const isExpanded = expandedDishName === dish.name;
         const visibleVariants = isExpanded ? dish.variants : [dish.variants[0]];
         let variantsHtml = "";
@@ -557,7 +567,8 @@ function renderCategoryBar() {
             </div>
           </div>`;
       });
-    }
+        }
+  
   
 
   function updateQty(id, change) {
