@@ -295,9 +295,18 @@ window.addEventListener("load", () => {
     origRender();
     dishes.length = 0;
     dishes.push(...allDishes);
+    document.querySelectorAll("#menuList > div").forEach(card => {
+      card.style.contentVisibility = "auto";
+      card.style.containIntrinsicSize = "320px";
+    });
+    document.querySelectorAll("#menuList img").forEach(img => {
+      img.loading = "lazy";
+      img.decoding = "async";
+    });
   };
   renderMenu();
 });
+  
   
           
   let cart = {}, userLocationLink = "Location Pin Not Attached", selectedPayment = "COD", currentGrandTotal = 0;
