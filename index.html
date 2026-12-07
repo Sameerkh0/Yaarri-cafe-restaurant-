@@ -781,7 +781,7 @@ function renderCategoryBar() {
       updateCartBar();
     }
 
-    function updateCartBar() {
+        function updateCartBar() {
       let subtotal = 0, count = 0;
       for (let id in cart) {
         const item = findVariant(id);
@@ -789,16 +789,50 @@ function renderCategoryBar() {
         count += cart[id];
       }
       const gst = Math.round(subtotal * 0.05);
-      currentGrandTotal = subtotal + gst;
+      const deliveryCharge = (subtotal > 0 && subtotal < 60) ? 30 : 0;
+      currentGrandTotal = subtotal + gst + deliveryCharge;
+
       const topBadge = document.getElementById("topCartBadge");
       if (topBadge) topBadge.innerText = count;
-      const cartTotalEl = document.getElementById("cartPageTotalText");
-      if (cartTotalEl) cartTotalEl.innerText = `₹${currentGrandTotal}`;
-      document.getElementById("itemCount").innerText = `${count} item${count === 1 ? '' : 's'}`;
-      document.getElementById("grandTotalDisplay").innerText = `₹${currentGrandTotal} (Incl. 5% GST)`;
-      if (selectedPayment === "UPI") generateDynamicQR();
+
+      const banner = document.getElementById("freeDeliveryBanner");
+      if (banner) {
+        if (subtotal === 0) {
+          banner.style.display = "none";
+        } else if (subtotal < 60) {
+          const diff = 60 - subtotal;
+          banner.style.display = "block";
+          banner.style.borderColor = "#f5b942";
+          banner.style.color = "#ffd54f";
+          banner.innerHTML = `🚚 Add ₹${diff} more for <b>FREE Delivery!</b>`;
+        } else {
+          banner.style.display = "block";
+          banner.style.borderColor = "#2e7d32";
+          banner.style.color = "#81c784";
+          banner.innerHTML = `🎉 Yay! You unlocked <b>FREE Delivery!</b>`;
+        }
       }
-  
+
+      const elSub = document.getElementById("billItemTotal");
+      const elGst = document.getElementById("billGstTotal");
+      const elDel = document.getElementById("billDeliveryCharge");
+      const cartTotalEl = document.getElementById("cartPageTotalText");
+
+      if (elSub) elSub.innerText = `₹${subtotal}`;
+      if (elGst) elGst.innerText = `₹${gst}`;
+      if (elDel) {
+        elDel.innerText = subtotal === 0 ? "₹0" : (deliveryCharge === 0 ? "FREE" : `₹${deliveryCharge}`);
+        elDel.style.color = (subtotal > 0 && deliveryCharge === 0) ? "#81c784" : "#fff";
+      }
+      if (cartTotalEl) cartTotalEl.innerText = `₹${currentGrandTotal}`;
+
+      document.getElementById("itemCount").innerText = `${count} item${count === 1 ? '' : 's'}`;
+      document.getElementById("grandTotalDisplay").innerText = deliveryCharge > 0
+        ? `₹${currentGrandTotal} (Incl. GST & ₹30 Delivery)`
+        : `₹${currentGrandTotal} (Incl. 5% GST)`;
+
+      if (selectedPayment === "UPI") generateDynamicQR();
+        }
   
 
   function selectPayment(method) {
