@@ -641,6 +641,57 @@ function renderCategoryBar() {
       renderCategoryBar();
       renderMenu();
     }
+  
+     let searchQuery = "";
+
+    function handleDishSearch() {
+      const inp = document.getElementById("dishSearchInput");
+      searchQuery = inp ? inp.value.trim().toLowerCase() : "";
+      expandedDishName = null;
+      renderMenu();
+    }
+
+    function openCartPage() {
+      document.getElementById("menuPageView").style.display = "none";
+      document.getElementById("cartPageView").style.display = "block";
+      renderCartItemsList();
+      window.scrollTo(0, 0);
+    }
+
+    function closeCartPage() {
+      document.getElementById("cartPageView").style.display = "none";
+      document.getElementById("menuPageView").style.display = "block";
+      window.scrollTo(0, 0);
+    }
+
+    function renderCartItemsList() {
+      const box = document.getElementById("cartItemsSummary");
+      if (!box) return;
+      const ids = Object.keys(cart);
+      if (ids.length === 0) {
+        box.innerHTML = `<p style="color:#aaa; font-size:14px; text-align:center; padding:12px 0;">Your cart is empty. Go back to add dishes!</p>`;
+        return;
+      }
+      let html = "";
+      ids.forEach(id => {
+        const item = findVariant(id);
+        if (!item) return;
+        const qty = cart[id];
+        html += `
+          <div class="cart-item-row">
+            <div>
+              <div style="font-weight:700; color:#fff; font-size:15px;">${item.dishName} (${item.label})</div>
+              <div style="color:#ff6090; font-weight:700; font-size:14px;">₹${item.price * qty}</div>
+            </div>
+            <div class="qty-box">
+              <button type="button" onclick="updateQty(${id}, -1)">-</button>
+              <span>${qty}</span>
+              <button type="button" onclick="updateQty(${id}, 1)">+</button>
+            </div>
+          </div>`;
+      });
+      box.innerHTML = html;
+    }
 
     window.addEventListener("load", () => {
       const catBar = document.getElementById("categoryBar");
@@ -657,9 +708,12 @@ function renderCategoryBar() {
       window.renderMenu = function() {
         renderCategoryBar();
         const allDishes = [...dishes];
-        const filtered = activeCategory === "All"
+        let filtered = activeCategory === "All"
           ? allDishes
           : allDishes.filter(d => (d.cat || CAT_BY_ID[d.variants[0].id]) === activeCategory);
+        if (searchQuery) {
+          filtered = filtered.filter(d => d.name.toLowerCase().includes(searchQuery));
+        }
         dishes.length = 0;
         dishes.push(...filtered);
         origRender();
@@ -680,7 +734,7 @@ function renderCategoryBar() {
       return null;
     }
 
-        function renderMenu() {
+    function renderMenu() {
       const list = document.getElementById("menuList");
       list.innerHTML = "";
       const orderedDishes = [...dishes].sort((a, b) => {
@@ -717,30 +771,35 @@ function renderCategoryBar() {
             </div>
           </div>`;
       });
-        }
-  
-  
-
-  function updateQty(id, change) {
-    cart[id] = (cart[id] || 0) + change;
-    if (cart[id] <= 0) delete cart[id];
-    renderMenu();
-    updateCartBar();
-  }
-
-  function updateCartBar() {
-    let subtotal = 0, count = 0;
-    for (let id in cart) {
-      const item = findVariant(id);
-      subtotal += item.price * cart[id];
-      count += cart[id];
     }
-    const gst = Math.round(subtotal * 0.05);
-    currentGrandTotal = subtotal + gst;
-    document.getElementById("itemCount").innerText = `${count} item${count !== 1 ? 's' : ''}`;
-    document.getElementById("grandTotalDisplay").innerText = `₹${currentGrandTotal} (Incl. 5% GST)`;
-    if (selectedPayment === "UPI") currentGrandTotal === 0 ? selectPayment("COD") : generateDynamicQR();
-  }
+
+    function updateQty(id, change) {
+      cart[id] = (cart[id] || 0) + change;
+      if (cart[id] <= 0) delete cart[id];
+      renderMenu();
+      renderCartItemsList();
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      let subtotal = 0, count = 0;
+      for (let id in cart) {
+        const item = findVariant(id);
+        subtotal += item.price * cart[id];
+        count += cart[id];
+      }
+      const gst = Math.round(subtotal * 0.05);
+      currentGrandTotal = subtotal + gst;
+      const topBadge = document.getElementById("topCartBadge");
+      if (topBadge) topBadge.innerText = count;
+      const cartTotalEl = document.getElementById("cartPageTotalText");
+      if (cartTotalEl) cartTotalEl.innerText = `₹${currentGrandTotal}`;
+      document.getElementById("itemCount").innerText = `${count} item${count === 1 ? '' : 's'}`;
+      document.getElementById("grandTotalDisplay").innerText = `₹${currentGrandTotal} (Incl. 5% GST)`;
+      if (selectedPayment === "UPI") generateDynamicQR();
+      }
+  
+  
 
   function selectPayment(method) {
     selectedPayment = method;
