@@ -473,61 +473,92 @@ function renderCategoryBar() {
   ).join("");
 }
 
-function selectCategory(catId) {
-  activeCategory = catId;
-  renderCategoryBar();
-  renderMenu();
-}
+    let expandedDishName = null;
 
-window.addEventListener("load", () => {
-  const origRender = window.renderMenu;
-  window.renderMenu = function() {
-    renderCategoryBar();
-    const allDishes = [...dishes];
-    const filtered = activeCategory === "All"
-      ? allDishes
-      : allDishes.filter(d => (d.cat || CAT_BY_ID[d.variants[0]?.id]) === activeCategory);
-    dishes.length = 0;
-    dishes.push(...filtered);
-    origRender();
-    dishes.length = 0;
-    dishes.push(...allDishes);
-    document.querySelectorAll("#menuList > div").forEach(card => {
-      card.style.contentVisibility = "auto";
-      card.style.containIntrinsicSize = "320px";
+    function toggleDishExpand(dishName) {
+      expandedDishName = (expandedDishName === dishName) ? null : dishName;
+      renderMenu();
+    }
+
+    function selectCategory(catId) {
+      activeCategory = catId;
+      expandedDishName = null;
+      renderCategoryBar();
+      renderMenu();
+    }
+
+    window.addEventListener("load", () => {
+      const catBar = document.getElementById("categoryBar");
+      if (catBar) {
+        catBar.addEventListener("touchstart", () => {
+          if (expandedDishName !== null) {
+            expandedDishName = null;
+            renderMenu();
+          }
+        }, { passive: true });
+      }
+
+      const origRender = window.renderMenu;
+      window.renderMenu = function() {
+        renderCategoryBar();
+        const allDishes = [...dishes];
+        const filtered = activeCategory === "All"
+          ? allDishes
+          : allDishes.filter(d => (d.cat || CAT_BY_ID[d.variants[0].id]) === activeCategory);
+        dishes.length = 0;
+        dishes.push(...filtered);
+        origRender();
+        dishes.length = 0;
+        dishes.push(...allDishes);
+        document.querySelectorAll("#menuList img").forEach(img => {
+          img.loading = "lazy";
+          img.decoding = "async";
+        });
+      };
+      renderMenu();
     });
-    document.querySelectorAll("#menuList img").forEach(img => {
-      img.loading = "lazy";
-      img.decoding = "async";
-    });
-  };
-  renderMenu();
-});
-  
-  
-          
-  let cart = {}, userLocationLink = "Location Pin Not Attached", selectedPayment = "COD", currentGrandTotal = 0;
 
-  function findVariant(id) {
-    for (let d of dishes) for (let v of d.variants) if (v.id == id) return { dishName: d.name, ...v };
-    return null;
-  }
+    let cart = {}, userLocationLink = "Location Pin Not Attached";
 
-  function renderMenu() {
-    const list = document.getElementById("menuList");
-    list.innerHTML = "";
-    dishes.forEach(dish => {
-      let variantsHtml = "";
-      dish.variants.forEach(v => {
-        const qty = cart[v.id] || 0;
-        const btn = qty === 0
-          ? `<button class="add-btn" onclick="updateQty(${v.id}, 1)">ADD</button>`
-          : `<div class="qty-box"><button onclick="updateQty(${v.id}, -1)">-</button><span>${qty}</span><button onclick="updateQty(${v.id}, 1)">+</button></div>`;
-        variantsHtml += `<div class="variant-row"><div><span class="variant-label">${v.label}</span><span class="variant-price">₹${v.price}</span></div>${btn}</div>`;
+    function findVariant(id) {
+      for (let d of dishes) for (let v of d.variants) if (v.id == id) return { ...v, dishName: d.name };
+      return null;
+    }
+
+    function renderMenu() {
+      const list = document.getElementById("menuList");
+      list.innerHTML = "";
+      dishes.forEach(dish => {
+        const isExpanded = expandedDishName === dish.name;
+        const visibleVariants = isExpanded ? dish.variants : [dish.variants[0]];
+        let variantsHtml = "";
+        visibleVariants.forEach(v => {
+          const qty = cart[v.id] || 0;
+          const btn = qty === 0
+            ? `<button class="add-btn" onclick="event.stopPropagation(); updateQty(${v.id}, 1)">ADD</button>`
+            : `<div class="qty-box" onclick="event.stopPropagation()"><button onclick="updateQty(${v.id}, -1)">-</button><span>${qty}</span><button onclick="updateQty(${v.id}, 1)">+</button></div>`;
+          variantsHtml += `
+            <div class="variant-row">
+              <div class="variant-info">
+                <span class="variant-label">${v.label}</span>
+                <span class="variant-price">₹${v.price}</span>
+              </div>
+              ${btn}
+            </div>`;
+        });
+
+        const safeName = dish.name.replace(/'/g, "\\'");
+        list.innerHTML += `
+          <div class="dish-card ${isExpanded ? 'expanded' : ''}" ${isExpanded ? `onclick="toggleDishExpand('${safeName}')"` : ''}>
+            <img src="${dish.img}" class="dish-banner-img" onclick="event.stopPropagation(); toggleDishExpand('${safeName}')" />
+            <div class="dish-body">
+              <div class="dish-title">${dish.name}</div>
+              ${variantsHtml}
+            </div>
+          </div>`;
       });
-      list.innerHTML += `<div class="dish-card"><img src="${dish.img}" alt="${dish.name}" class="dish-banner-img" onerror="this.src='logo.jpg'" /><div class="dish-body"><div class="dish-title">${dish.name}</div>${variantsHtml}</div></div>`;
-    });
-  }
+    }
+  
 
   function updateQty(id, change) {
     cart[id] = (cart[id] || 0) + change;
