@@ -105,6 +105,13 @@
   <h1>Son of Swaad</h1>
   <p>🛵 Fast Home Delivery • Fresh & Hot</p>
 </div>
+  <style>
+  .cat-bar { display: flex; gap: 10px; overflow-x: auto; padding: 12px 15px; background: #1a0d10; position: sticky; top: 0; z-index: 99; scrollbar-width: none; }
+  .cat-bar::-webkit-scrollbar { display: none; }
+  .cat-btn { flex: 0 0 auto; background: #261418; color: #fff; border: 1px solid #4a252d; padding: 8px 16px; border-radius: 25px; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+  .cat-btn.active { background: #e91e63; border-color: #e91e63; box-shadow: 0 4px 12px rgba(233, 30, 99, 0.4); }
+</style>
+<div class="cat-bar" id="categoryBar"></div>
 <div class="container">
   <div id="menuList"></div>
   <div class="card-box">
@@ -224,7 +231,82 @@
     
     
   ];
+const CATEGORIES = [
+  { id: "All", label: "🍽️ All" },
+  { id: "Malai Magic", label: "🍢 Malai Magic" },
+  { id: "Punjabi Snacks", label: "🔥 Punjabi Snacks" },
+  { id: "Snaxy", label: "🍔 Snaxy" },
+  { id: "Fries", label: "🍟 Fries" },
+  { id: "Rolla Rappa", label: "🌯 Rolla Rappa" },
+  { id: "Chao Mao", label: "🍜 Chao Mao" },
+  { id: "Combos", label: "🍱 Combos" },
+  { id: "Mo-Mo Ke Dhage", label: "🥟 Mo-Mo Ke Dhage" },
+  { id: "Nawab-E Kebab", label: "🧆 Nawab-E Kebab" },
+  { id: "Tandoor Tikka", label: "🧀 Tandoor Tikka" },
+  { id: "Hot Slurp", label: "🍲 Hot Slurp" },
+  { id: "Garma Garam", label: "☕ Garma Garam" },
+  { id: "Shake It Shakira", label: "🥤 Shake It Shakira" },
+  { id: "Thand Paaa", label: "🧊 Thand Paaa" },
+  { id: "Mahol Pura Gravy", label: "🍛 Mahol Pura Gravy" },
+  { id: "Mr. Paneer", label: "🥘 Mr. Paneer" },
+  { id: "Mujhe Dal Doooo", label: "🥣 Mujhe Dal Doooo" },
+  { id: "Raita", label: "🥛 Raita" },
+  { id: "Bhatti Ka Nazara", label: "🫓 Bhatti Ka Nazara" },
+  { id: "Rice", label: "🍚 Rice" },
+  { id: "Dessert", label: "🍨 Dessert" },
+  { id: "Thali", label: "🍽️ Thali" }
+];
 
+const CAT_BY_ID = {
+  201: "Malai Magic", 203: "Malai Magic", 205: "Malai Magic", 207: "Malai Magic",
+  209: "Punjabi Snacks", 211: "Punjabi Snacks", 213: "Punjabi Snacks", 215: "Punjabi Snacks", 217: "Punjabi Snacks", 219: "Punjabi Snacks",
+  221: "Chao Mao", 223: "Chao Mao",
+  225: "Mo-Mo Ke Dhage", 227: "Mo-Mo Ke Dhage", 229: "Mo-Mo Ke Dhage", 231: "Mo-Mo Ke Dhage", 233: "Mo-Mo Ke Dhage",
+  235: "Tandoor Tikka", 237: "Tandoor Tikka", 239: "Tandoor Tikka", 241: "Tandoor Tikka", 243: "Tandoor Tikka",
+  245: "Mahol Pura Gravy", 247: "Mahol Pura Gravy", 249: "Mahol Pura Gravy", 251: "Mahol Pura Gravy", 253: "Mahol Pura Gravy"
+};
+
+let activeCategory = "All";
+
+function renderCategoryBar() {
+  const bar = document.getElementById("categoryBar");
+  if (!bar) return;
+  bar.innerHTML = CATEGORIES.map(c => 
+    `<button class="cat-btn ${activeCategory === c.id ? 'active' : ''}" onclick="selectCategory('${c.id}')">${c.label}</button>`
+  ).join("");
+}
+
+function selectCategory(catId) {
+  activeCategory = catId;
+  renderCategoryBar();
+  renderMenu();
+}
+
+window.addEventListener("load", () => {
+  const origRender = window.renderMenu;
+  window.renderMenu = function() {
+    renderCategoryBar();
+    const list = document.getElementById("menuList");
+    list.innerHTML = "";
+    const filteredDishes = activeCategory === "All" 
+      ? dishes 
+      : dishes.filter(d => (d.cat || CAT_BY_ID[d.variants[0]?.id]) === activeCategory);
+
+    filteredDishes.forEach(dish => {
+      let variantsHtml = "";
+      dish.variants.forEach(v => {
+        const qty = cart[v.id] || 0;
+        const btn = qty === 0
+          ? `<button class="add-btn" onclick="updateQty(${v.id}, 1)">ADD</button>`
+          : `<div class="qty-box"><button onclick="updateQty(${v.id}, -1)">-</button><span>${qty}</span><button onclick="updateQty(${v.id}, 1)">+</button></div>`;
+        variantsHtml += `<div class="variant-row"><div><div class="v-label">${v.label}</div><div class="v-price">₹${v.price}</div></div>${btn}</div>`;
+      });
+      list.innerHTML += `<div class="dish-card"><img src="${dish.img}" class="dish-img"><div class="dish-info"><h3>${dish.name}</h3>${variantsHtml}</div></div>`;
+    });
+  };
+  renderMenu();
+});
+          
   let cart = {}, userLocationLink = "Location Pin Not Attached", selectedPayment = "COD", currentGrandTotal = 0;
 
   function findVariant(id) {
