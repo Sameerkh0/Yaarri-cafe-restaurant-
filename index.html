@@ -1035,18 +1035,21 @@ ${riderSlipUrl}`;
       return;
     }
 
-    const gst = Math.round(subtotal * 0.05);
-    const grandTotal = subtotal + gst;
-    let payHeader = selectedPayment === "UPI"
-      ? `✅ *PAID ON UPI* ${upiRef ? `(UTR: ${upiRef})` : "(Verify on PC)"}`
-      : `💵 *CASH ON DELIVERY (COD)*`;
+      const gst = Math.round(subtotal * 0.05);
+      const deliveryCharge = (subtotal > 0 && subtotal < 60) ? 30 : 0;
+      const grandTotal = subtotal + gst + deliveryCharge;
+      const deliveryText = deliveryCharge === 0 ? "FREE" : `₹${deliveryCharge}`;
 
-    let riderPay = selectedPayment === "UPI"
-      ? `✅ PAID ON UPI (₹0 to Collect)`
-      : `💵 CASH ON DELIVERY (Collect ₹${grandTotal})`;
+      let payHeader = selectedPayment === "UPI"
+        ? `✅ *PAID ON UPI* ${upiRef ? `(UTR: ${upiRef})` : ""}`
+        : `💵 *CASH ON DELIVERY (COD)*`;
 
-    let msg =
-`*New Order – Son of Swaad*
+      let riderPay = selectedPayment === "UPI"
+        ? `✅ PAID ON UPI (₹0 to Collect)`
+        : `💵 CASH ON DELIVERY (Collect ₹${grandTotal})`;
+
+      let msg =
+`*New Order - Son of Swaad*
 *Order Type: Home Delivery*
 Payment: ${payHeader}
 
@@ -1054,7 +1057,9 @@ ${itemsList.trim()}
 
 Subtotal: ₹${subtotal}
 GST (5%): ₹${gst}
+Delivery Charge: ${deliveryText}
 *Grand Total: ₹${grandTotal}*
+
 
 ==============================
 🛵 *RIDER DELIVERY SLAB*
